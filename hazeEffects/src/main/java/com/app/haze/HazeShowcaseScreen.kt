@@ -1,141 +1,101 @@
 package com.app.haze
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.ExperimentalHazeApi
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.hazeSource
 
+@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun HazeShowcaseScreen(
     modifier: Modifier = Modifier
 ) {
-    var blurRadiusDp by remember { mutableFloatStateOf(20f) }
-    var cardClickCount by remember { mutableIntStateOf(0) }
+    val hazeEffect = remember { HazeState() }
+    var offsetX by remember { mutableFloatStateOf(value = 0f) }
+    var offsetY by remember { mutableFloatStateOf(value = 0f) }
+
+    var selectedStyleIsRegular by remember { mutableStateOf(value = true) }
+    var tintAlpha by remember { mutableFloatStateOf(value = 0.16f) }
+    var chromaticAberration by remember { mutableFloatStateOf(value = 0.5f) }
+
+    val baseStyle = if (
+        selectedStyleIsRegular
+    ) {
+        GlassStyle.regular
+    } else {
+        GlassStyle.clear
+    }
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF0F2027),
-                        Color(0xFF203A43),
-                        Color(0xFF2C5364)
-                    )
-                )
-            )
+        modifier = modifier.fillMaxSize()
     ) {
-        Box(
-            modifier = Modifier
-                .offset(x = 40.dp, y = 80.dp)
-                .size(160.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFFF007F).copy(alpha = 0.6f))
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .offset(x = 40.dp, y = (-50).dp)
-                .size(200.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF7F00FF).copy(alpha = 0.5f))
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .offset(x = (-30).dp, y = (-100).dp)
-                .size(180.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF00F2FE).copy(alpha = 0.5f))
-        )
-
-        Column(
-            modifier = Modifier
+        Image(
+            painter = painterResource(id = R.drawable.background),
+            contentDescription = null,
+            modifier = modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Haze & Animation Module",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                modifier = Modifier.padding(top = 24.dp, bottom = 16.dp)
-            )
-
-            AnimatedHazeCard(
-                title = "Эффект Haze & Glassmorphism",
-                subtitle = "Нажатий: $cardClickCount | Кликните для анимации",
-                onClick = { cardClickCount++ }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            HazeBox(
-                style = HazeStyle(
-                    blurRadius = blurRadiusDp.dp,
-                    tintColor = Color.Black.copy(alpha = 0.25f),
-                    borderColor = Color.White.copy(alpha = 0.3f),
-                    shape = RoundedCornerShape(20.dp)
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp)
-                ) {
-                    Text(
-                        text = "Настройка размытия Haze: ${blurRadiusDp.toInt()} dp",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Slider(
-                        value = blurRadiusDp,
-                        onValueChange = { blurRadiusDp = it },
-                        valueRange = 0f..50f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = Color.White,
-                            activeTrackColor = Color(0xFF00F2FE)
-                        )
+                .hazeSource(state = hazeEffect),
+            contentScale = ContentScale.Crop
+        )
+        Box(
+            modifier = modifier
+                .align(alignment = Alignment.Center)
+                .offset {
+                    IntOffset(
+                        x = offsetX.toInt(),
+                        y = offsetY.toInt()
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            HazeBox(
-                style = HazeStyle(
-                    blurRadius = 16.dp,
-                    tintColor = Color(0xFF7F00FF).copy(alpha = 0.2f),
-                    borderColor = Color(0xFF00F2FE).copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(20.dp)
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Модуль :hazeEffects успешно подключен!",
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(20.dp)
+                .pointerInput(key1 = Unit) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+                        offsetY += dragAmount.x
+                        offsetY += dragAmount.y
+                    }
+                }
+                .size(size = 50.dp)
+                .hazeGlass(
+                    input = HazeInput.Sources(state = hazeEffect),
+                    style = baseStyle.then {
+                        shape(shape = RoundedCornerShape(size = 28.dp))
+                        tint(color = Color.White.copy(alpha = tintAlpha))
+                        chromaticAberrationStrength(strength = chromaticAberration)
+                    },
                 )
-            }
+                .border(
+                    width = 2.dp,
+                    shape = RoundedCornerShape(size = 28.dp),
+                    color = Color.White.copy(alpha = 0.5f)
+                )
+                .padding(all = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+
         }
     }
 }

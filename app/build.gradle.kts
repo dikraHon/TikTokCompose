@@ -53,4 +53,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.rive.android)
+    implementation(libs.haze)
+    implementation(libs.haze.glass)
+    implementation(libs.haze.blur)
 }
