@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,8 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -38,19 +40,12 @@ fun HazeShowcaseScreen(
     val hazeEffect = remember { HazeState() }
     var offsetX by remember { mutableFloatStateOf(value = 0f) }
     var offsetY by remember { mutableFloatStateOf(value = 0f) }
+    var tintAlpha by remember { mutableFloatStateOf(value = 0.1f) }
+    var chromaticAberration by remember { mutableFloatStateOf(value = 0.1f) }
+    val baseStyle = GlassStyle.clear.then {
+        edgeSoftness(softness = 1.dp)
 
-    var selectedStyleIsRegular by remember { mutableStateOf(value = true) }
-    var tintAlpha by remember { mutableFloatStateOf(value = 0.16f) }
-    var chromaticAberration by remember { mutableFloatStateOf(value = 0.5f) }
-
-    val baseStyle = if (
-        selectedStyleIsRegular
-    ) {
-        GlassStyle.regular
-    } else {
-        GlassStyle.clear
     }
-
     Box(
         modifier = modifier.fillMaxSize()
     ) {
@@ -74,28 +69,33 @@ fun HazeShowcaseScreen(
                 .pointerInput(key1 = Unit) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
-                        offsetY += dragAmount.x
+                        offsetX += dragAmount.x
                         offsetY += dragAmount.y
                     }
                 }
-                .size(size = 50.dp)
+                .size(size = 150.dp)
                 .hazeGlass(
                     input = HazeInput.Sources(state = hazeEffect),
                     style = baseStyle.then {
-                        shape(shape = RoundedCornerShape(size = 28.dp))
-                        tint(color = Color.White.copy(alpha = tintAlpha))
+                        shape(shape = RoundedCornerShape(size = 20.dp))
+                        tint(color = Color.Green.copy(alpha = tintAlpha))
                         chromaticAberrationStrength(strength = chromaticAberration)
                     },
                 )
                 .border(
                     width = 2.dp,
-                    shape = RoundedCornerShape(size = 28.dp),
-                    color = Color.White.copy(alpha = 0.5f)
+                    shape = RoundedCornerShape(size = 20.dp),
+                    color = Color.White.copy(alpha = 0.1f)
                 )
                 .padding(all = 20.dp),
             contentAlignment = Alignment.Center
         ) {
-
+            Text(
+                text = "Haze effect",
+                color = Color.Blue,
+                fontSize = 20.sp,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
