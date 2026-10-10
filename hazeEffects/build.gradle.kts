@@ -32,4 +32,5 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.glass)
     implementation(libs.haze.blur)
+    implementation(libs.haze.glass.material3)
 }

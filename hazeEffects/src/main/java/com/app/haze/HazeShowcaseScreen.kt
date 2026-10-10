@@ -1,36 +1,40 @@
 package com.app.haze
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.glass.material3.material3
 import dev.chrisbanes.haze.hazeSource
+import kotlin.math.PI
+import kotlin.random.Random
 
 @OptIn(ExperimentalHazeApi::class)
 @Composable
@@ -38,64 +42,146 @@ fun HazeShowcaseScreen(
     modifier: Modifier = Modifier
 ) {
     val hazeEffect = remember { HazeState() }
-    var offsetX by remember { mutableFloatStateOf(value = 0f) }
-    var offsetY by remember { mutableFloatStateOf(value = 0f) }
-    var tintAlpha by remember { mutableFloatStateOf(value = 0.1f) }
-    var chromaticAberration by remember { mutableFloatStateOf(value = 0.1f) }
-    val baseStyle = GlassStyle.clear.then {
-        edgeSoftness(softness = 1.dp)
+    val density = LocalDensity.current
 
+    val droplets = remember {
+        List(HazeConstants.STATIC_DROPLET_COUNT) {
+            DropletData(
+                xRay = Random.nextFloat(),
+                yRay = Random.nextFloat(),
+                radiusDp = Random.floatInRange(
+                    HazeConstants.MIN_DROPLET_RADIUS_DP,
+                    HazeConstants.MAX_DROPLET_RADIUS_DP
+                )
+            )
+        }
     }
+
+    val rainParticles = remember {
+        List(HazeConstants.RAIN_SPLASH_COUNT) { index ->
+            val angleCount = Random.nextInt(4, 7)
+            val angleStep = (2f * PI.toFloat()) / angleCount
+            val angles = List(angleCount) { i ->
+                i * angleStep + Random.floatInRange(-0.2f, 0.2f)
+            }
+            RainSplashParticle(
+                id = index,
+                xRel = Random.nextFloat(),
+                yRel = Random.nextFloat(),
+                startProgress = Random.nextFloat(),
+                maxRadiusDp = Random.floatInRange(6f, 14f),
+                splashAngleOffsets = angles
+            )
+        }
+    }
+
+    val infiniteTransition = rememberInfiniteTransition(label = "dropletAnimationCycle")
+    val cycleProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = HazeConstants.ANIMATION_DURATION_MILLIS,
+                easing = LinearEasing
+            ),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "cycleProgress"
+    )
+
+    val dropProgress = (cycleProgress / HazeConstants.DROP_PHASE_THRESHOLD).coerceAtMost(1f)
+    val fadeProgress = if (cycleProgress > HazeConstants.DROP_PHASE_THRESHOLD) {
+        ((cycleProgress - HazeConstants.DROP_PHASE_THRESHOLD) / (1f - HazeConstants.DROP_PHASE_THRESHOLD)).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
+    val mainGlassStyle = GlassStyle.regular.then {
+        edgeSoftness(softness = HazeConstants.EdgeSoftnessMain)
+    }.material3(tint = HazeColors.MainGlassTint)
+
+    val clearBlueStyle = GlassStyle.clear.then {
+        edgeSoftness(softness = HazeConstants.EdgeSoftnessClear)
+    }.material3(tint = HazeColors.ClearGlassTint)
+
     Box(
         modifier = modifier.fillMaxSize()
     ) {
         Image(
             painter = painterResource(id = R.drawable.background),
             contentDescription = null,
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .hazeSource(state = hazeEffect),
             contentScale = ContentScale.Crop
         )
-        Box(
-            modifier = modifier
-                .align(alignment = Alignment.Center)
-                .offset {
-                    IntOffset(
-                        x = offsetX.toInt(),
-                        y = offsetY.toInt()
-                    )
-                }
-                .pointerInput(key1 = Unit) {
-                    detectDragGestures { change, dragAmount ->
-                        change.consume()
-                        offsetX += dragAmount.x
-                        offsetY += dragAmount.y
-                    }
-                }
-                .size(size = 150.dp)
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = HazeConstants.MainBoxPaddingStart,
+                    end = HazeConstants.MainBoxPaddingEnd,
+                    top = HazeConstants.MainBoxPaddingTop,
+                    bottom = HazeConstants.MainBoxPaddingBottom
+                )
                 .hazeGlass(
                     input = HazeInput.Sources(state = hazeEffect),
-                    style = baseStyle.then {
-                        shape(shape = RoundedCornerShape(size = 20.dp))
-                        tint(color = Color.Green.copy(alpha = tintAlpha))
-                        chromaticAberrationStrength(strength = chromaticAberration)
-                    },
+                    style = mainGlassStyle
                 )
                 .border(
-                    width = 2.dp,
-                    shape = RoundedCornerShape(size = 20.dp),
-                    color = Color.White.copy(alpha = 0.1f)
+                    width = HazeConstants.MainBoxBorderWidth,
+                    color = HazeColors.MainGlassBorder,
+                    shape = RoundedCornerShape(HazeConstants.MainBoxCornerRadius)
                 )
-                .padding(all = 20.dp),
-            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Haze effect",
-                color = Color.Blue,
-                fontSize = 20.sp,
-                textAlign = TextAlign.Center
+            val containerWidthPx = with(density) { maxWidth.toPx() }
+            val containerHeightPx = with(density) { maxHeight.toPx() }
+
+            val pathInfo = remember(dropProgress, fadeProgress, containerWidthPx, containerHeightPx) {
+                buildOrganicDropletPath(
+                    w = containerWidthPx,
+                    h = containerHeightPx,
+                    dropProgress = dropProgress,
+                    fadeProgress = fadeProgress,
+                    density = density
+                )
+            }
+
+            val clearDropletShape = remember(pathInfo) {
+                object : Shape {
+                    override fun createOutline(
+                        size: Size,
+                        layoutDirection: LayoutDirection,
+                        density: Density
+                    ): Outline {
+                        return Outline.Generic(pathInfo.path)
+                    }
+                }
+            }
+
+            StaticDropletsCanvas(droplets = droplets)
+
+            RainSplashCanvas(
+                rainParticles = rainParticles,
+                cycleProgress = cycleProgress
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(clearDropletShape)
+                    .hazeGlass(
+                        input = HazeInput.Sources(state = hazeEffect),
+                        style = clearBlueStyle
+                    )
+            )
+
+            OrganicDropletOverlays(pathInfo = pathInfo)
         }
     }
+}
+
+private fun Random.floatInRange(min: Float, max: Float): Float {
+    return min + nextFloat() * (max - min)
 }
