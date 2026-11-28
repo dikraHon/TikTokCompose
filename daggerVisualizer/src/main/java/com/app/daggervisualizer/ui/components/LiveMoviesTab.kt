@@ -1,0 +1,148 @@
+package com.app.daggervisualizer.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.app.daggervisualizer.data.model.MovieDto
+import com.app.daggervisualizer.ui.DaggerVisualizerViewModel
+import com.app.daggervisualizer.ui.theme.DaggerColors
+
+@Composable
+fun LiveMoviesTab(
+    viewModel: DaggerVisualizerViewModel,
+    isWide: Boolean,
+    screenPadding: Dp,
+    onMovieClick: (MovieDto) -> Unit
+) {
+    val accentCyan = DaggerColors.AccentCyan
+    val accentNeon = DaggerColors.AccentNeon
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(screenPadding),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = DaggerColors.DarkContainer),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
+                    Text(
+                        text = "🌐 API: api.poiskkino.dev/v1.5/movie",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    viewModel.tokenInfo?.let { token ->
+                        Text(
+                            text = "Remaining Requests: ${token.requestsRemaining ?: "N/A"} / ${token.requestsLimit ?: "N/A"}",
+                            fontSize = 12.sp,
+                            color = accentNeon
+                        )
+                    } ?: Text(
+                        text = "Fetched via Dagger 2 MovieRepositoryImpl & GetMoviesUseCase",
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                }
+
+                IconButton(
+                    onClick = { viewModel.fetchMovies() },
+                    enabled = !viewModel.isLoading
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Refresh",
+                        tint = accentCyan
+                    )
+                }
+            }
+        }
+
+        if (viewModel.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator(color = accentCyan)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "Executing GetMoviesUseCase via Dagger ViewModelFactory...",
+                        fontSize = 13.sp,
+                        color = Color.LightGray
+                    )
+                }
+            }
+        } else if (viewModel.errorMessage != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "⚠️ ${viewModel.errorMessage}",
+                        color = DaggerColors.AccentRed,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = { viewModel.fetchMovies() }) {
+                        Text("Retry Request")
+                    }
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = if (isWide) 190.dp else 160.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(items = viewModel.movies) { movie ->
+                    MovieCard(movie = movie, onClick = { onMovieClick(movie) })
+                }
+            }
+        }
+    }
+}

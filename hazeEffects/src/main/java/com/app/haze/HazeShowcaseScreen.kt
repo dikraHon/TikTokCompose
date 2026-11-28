@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -131,7 +132,7 @@ fun HazeShowcaseScreen(
                 )
                 .border(
                     width = HazeConstants.MainBoxBorderWidth,
-                    color = HazeColors.MainGlassBorder,
+                    color = Color.White.copy(alpha = 0.3f),
                     shape = RoundedCornerShape(HazeConstants.MainBoxCornerRadius)
                 )
         ) {

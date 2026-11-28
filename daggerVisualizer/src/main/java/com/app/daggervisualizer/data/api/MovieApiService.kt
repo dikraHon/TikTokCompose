@@ -1,0 +1,19 @@
+package com.app.daggervisualizer.data.api
+
+import com.app.daggervisualizer.data.model.MovieResponse
+import com.app.daggervisualizer.data.model.TokenInfoResponse
+import retrofit2.http.GET
+import retrofit2.http.Query
+
+interface MovieApiService {
+
+    @GET("v1.5/movie")
+    suspend fun getMovies(
+        @Query("limit") limit: Int = 10,
+        @Query("page") page: Int = 1,
+        @Query("notNullFields") notNullFields: List<String> = listOf("name", "poster.url")
+    ): MovieResponse
+
+    @GET("v1.5/token")
+    suspend fun getTokenInfo(): TokenInfoResponse
+}
