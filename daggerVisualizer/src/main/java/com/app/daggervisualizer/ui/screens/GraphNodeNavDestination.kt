@@ -1,5 +1,6 @@
 package com.app.daggervisualizer.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.daggervisualizer.ui.navigation.NavRoute
@@ -52,8 +55,9 @@ fun GraphNodeNavDestination(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(20.dp)
+                .padding(16.dp)
         ) {
+            // Top Bar: Back Button & Responsive Status Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -61,38 +65,45 @@ fun GraphNodeNavDestination(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onClose() }
+                    modifier = Modifier
+                        .clickable { onClose() }
+                        .padding(vertical = 4.dp)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Back to Dagger Scheme (Nav 3)",
+                        text = "Back to Scheme",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Text(
-                    text = if (route.isCreated) "STATUS: INJECTED" else "STATUS: PENDING",
-                    color = if (route.isCreated) accentNeon else DaggerColors.AccentOrange,
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .background(
-                            (if (route.isCreated) accentNeon else DaggerColors.AccentOrange).copy(alpha = 0.15f),
-                            RoundedCornerShape(6.dp)
-                        )
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
-                )
+                Surface(
+                    color = (if (route.isCreated) accentNeon else DaggerColors.AccentOrange).copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, if (route.isCreated) accentNeon else DaggerColors.AccentOrange)
+                ) {
+                    Text(
+                        text = if (route.isCreated) "⚡ STATUS: INJECTED" else "⏳ STATUS: PENDING",
+                        color = if (route.isCreated) accentNeon else DaggerColors.AccentOrange,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             LazyColumn(
                 modifier = Modifier
@@ -113,7 +124,7 @@ fun GraphNodeNavDestination(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = route.annotation,
                                 fontSize = 12.sp,
@@ -130,7 +141,7 @@ fun GraphNodeNavDestination(
                             if (route.createdAddress.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(14.dp))
                                 Text(
-                                    text = "🧠 Memory Address: ${route.createdAddress}",
+                                    text = "🧠 Instance Reference: ${route.createdAddress}",
                                     fontSize = 13.sp,
                                     color = accentNeon,
                                     fontFamily = FontFamily.Monospace,
@@ -164,40 +175,6 @@ fun GraphNodeNavDestination(
                         }
                     }
                 }
-
-                if (route.generatedCodeSnippet.isNotEmpty()) {
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = cardBg),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(20.dp)) {
-                                Text(
-                                    text = "💻 Generated Dagger 2 Compiler Code",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = accentNeon
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(DaggerColors.CodeBg, RoundedCornerShape(10.dp))
-                                        .padding(14.dp)
-                                ) {
-                                    Text(
-                                        text = route.generatedCodeSnippet,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 12.sp,
-                                        color = DaggerColors.CodeText,
-                                        lineHeight = 18.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -210,7 +187,7 @@ fun GraphNodeNavDestination(
                 colors = ButtonDefaults.buttonColors(containerColor = accentCyan, contentColor = Color.Black),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text(text = "Close Screen (Back)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(text = "Close (Return to Map)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
         }
     }
