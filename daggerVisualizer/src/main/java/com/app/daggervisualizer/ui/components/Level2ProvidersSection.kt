@@ -28,7 +28,6 @@ fun Level2ProvidersSection(
             levelColor = DaggerColors.AccentNeon
         )
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Row 1 (2 nodes)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
@@ -37,7 +36,6 @@ fun Level2ProvidersSection(
                     MiniNodeCard(node = node, onNodeClick = onNodeClick)
                 }
             }
-            // Row 2 (2 nodes)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
@@ -46,7 +44,6 @@ fun Level2ProvidersSection(
                     MiniNodeCard(node = node, onNodeClick = onNodeClick)
                 }
             }
-            // Row 3 (2 nodes)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()

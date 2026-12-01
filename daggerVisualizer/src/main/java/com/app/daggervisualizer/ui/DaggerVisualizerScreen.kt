@@ -44,7 +44,6 @@ fun DaggerVisualizerScreen(
         navController = navController,
         startDestination = NavRoute.MoviesList
     ) {
-        // 1. Primary Screen: Movies Catalog
         composable<NavRoute.MoviesList> {
             MoviesListPrimaryScreen(
                 viewModel = viewModel,
@@ -64,7 +63,6 @@ fun DaggerVisualizerScreen(
             )
         }
 
-        // 2. Dagger Tree Scheme Screen
         composable<NavRoute.DaggerTreeGraph> {
             DaggerTreeSchemeScreen(
                 viewModel = viewModel,
@@ -86,7 +84,6 @@ fun DaggerVisualizerScreen(
             )
         }
 
-        // 3. Node Detail Screen
         composable<NavRoute.NodeDetailScreen> { backStackEntry ->
             val route = backStackEntry.toRoute<NavRoute.NodeDetailScreen>()
             GraphNodeNavDestination(
@@ -95,7 +92,6 @@ fun DaggerVisualizerScreen(
             )
         }
 
-        // 4. Movie Detail Screen
         composable<NavRoute.MovieDetailScreen> { backStackEntry ->
             val route = backStackEntry.toRoute<NavRoute.MovieDetailScreen>()
             MovieNavDestination(

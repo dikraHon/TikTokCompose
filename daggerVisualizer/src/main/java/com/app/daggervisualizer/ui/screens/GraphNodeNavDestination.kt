@@ -57,7 +57,6 @@ fun GraphNodeNavDestination(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            // Top Bar: Back Button & Responsive Status Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

@@ -53,7 +53,6 @@ fun InteractiveMapView(
                 }
             }
     ) {
-        // 1. Background Blueprint Grid Canvas
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -91,7 +90,6 @@ fun InteractiveMapView(
             }
         }
 
-        // 2. Map Tree Content Component
         MapTreeContent(
             graphNodes = graphNodes,
             isSimulating = isSimulating,
@@ -102,7 +100,6 @@ fun InteractiveMapView(
             offsetY = offsetY
         )
 
-        // 3. Floating Map Zoom Controls Overlay
         MapZoomControls(
             zoomScale = zoomScale,
             onZoomIn = { zoomScale = (zoomScale + 0.15f).coerceAtMost(2.5f) },

@@ -12,6 +12,7 @@ import com.app.daggervisualizer.di.DaggerGraphTracker
 import com.app.daggervisualizer.di.GraphNode
 import com.app.daggervisualizer.domain.usecase.GetMoviesUseCase
 import com.app.daggervisualizer.domain.usecase.GetTokenInfoUseCase
+import com.app.daggervisualizer.domain.usecase.SearchMoviesUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -19,10 +20,14 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class DaggerVisualizerViewModel @Inject constructor(
     private val getMoviesUseCase: GetMoviesUseCase,
+    private val searchMoviesUseCase: SearchMoviesUseCase,
     private val getTokenInfoUseCase: GetTokenInfoUseCase
 ) : ViewModel() {
 
     var movies by mutableStateOf<List<MovieDto>>(emptyList())
+        private set
+
+    var searchQuery by mutableStateOf("")
         private set
 
     var tokenInfo by mutableStateOf<TokenInfoResponse?>(null)
@@ -66,9 +71,9 @@ class DaggerVisualizerViewModel @Inject constructor(
 
             DaggerGraphTracker.log(
                 title = "Injection & ViewModelFactory Complete",
-                detail = "GetMoviesUseCase successfully injected via DaggerViewModelFactory into ViewModel" +
+                detail = "GetMoviesUseCase & SearchMoviesUseCase successfully injected via DaggerViewModelFactory into ViewModel" +
                         " (@0x${Integer.toHexString(hashCode())})",
-                codeSnippet = "@Inject constructor(private val getMoviesUseCase: GetMoviesUseCase)"
+                codeSnippet = "@Inject constructor(private val getMoviesUseCase: GetMoviesUseCase, private val searchMoviesUseCase: SearchMoviesUseCase)"
             )
 
             updateNodeState("component", true, componentMemoryAddress)
@@ -105,6 +110,30 @@ class DaggerVisualizerViewModel @Inject constructor(
         }
     }
 
+    fun onSearchQueryChange(newQuery: String) {
+        searchQuery = newQuery
+        if (newQuery.isBlank()) {
+            fetchMovies()
+        } else {
+            searchMovies(newQuery)
+        }
+    }
+
+    fun searchMovies(query: String) {
+        viewModelScope.launch {
+            isLoading = true
+            errorMessage = null
+            try {
+                val list = searchMoviesUseCase(query = query, page = 1)
+                movies = list
+            } catch (e: Exception) {
+                errorMessage = e.localizedMessage ?: "Search failed"
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
     fun simulateDependencyResolution() {
         if (isSimulatingGraph) return
         viewModelScope.launch {
@@ -121,8 +150,8 @@ class DaggerVisualizerViewModel @Inject constructor(
                 "api_service" to "6. Generating Retrofit Proxy for MovieApiService",
                 "repo_module" to "7. Binding MovieRepositoryImpl in RepositoryModule",
                 "repository" to "8. Creating MovieRepositoryImpl",
-                "usecase_module" to "9. Binding GetMoviesUseCase in UseCaseModule",
-                "use_case" to "10. Instantiating GetMoviesUseCaseImpl",
+                "usecase_module" to "9. Binding GetMoviesUseCase & SearchMoviesUseCase in UseCaseModule",
+                "use_case" to "10. Instantiating GetMoviesUseCaseImpl & SearchMoviesUseCaseImpl",
                 "viewmodel" to "11. Injecting ViewModel via DaggerViewModelFactory"
             )
 

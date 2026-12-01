@@ -43,64 +43,54 @@ fun MapTreeContent(
                 .wrapContentSize(align = Alignment.TopCenter, unbounded = true)
                 .requiredWidth(640.dp)
                 .padding(vertical = 32.dp, horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+            verticalArrangement = Arrangement.spacedBy(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Simulation Control Banner
             SimulationControlCard(
                 isSimulating = isSimulating,
                 onRunSimulation = onRunSimulation
             )
 
-            // Level 0: Root Component
             Level0RootSection(
                 nodes = graphNodes,
                 onNodeClick = onNodeClick
             )
 
-            // Connecting Lines: 1 to 2 Branching
             TreeFlowConnector(
                 label = "▼ Branching into Modules ▼",
                 type = ConnectorType.ONE_TO_TWO
             )
 
-            // Level 1: Modules
             Level1ModulesSection(
                 nodes = graphNodes,
                 onNodeClick = onNodeClick
             )
 
-            // Connecting Lines: 2 to 2 Flow
             TreeFlowConnector(
                 label = "▼ Factory @Provides & Singletons ▼",
                 type = ConnectorType.TWO_TO_TWO
             )
 
-            // Level 2: Providers & Singletons
             Level2ProvidersSection(
                 nodes = graphNodes,
                 onNodeClick = onNodeClick
             )
 
-            // Connecting Lines: 2 to 2 Flow
             TreeFlowConnector(
                 label = "▼ Data Layer & Use Cases ▼",
                 type = ConnectorType.TWO_TO_TWO
             )
 
-            // Level 3: Repository & Use Case Domain
             Level3DomainSection(
                 nodes = graphNodes,
                 onNodeClick = onNodeClick
             )
 
-            // Connecting Lines: 2 to 1 Merging into Target ViewModel
             TreeFlowConnector(
                 label = "▼ Target ViewModel Injection via DaggerViewModelFactory ▼",
                 type = ConnectorType.TWO_TO_ONE
             )
 
-            // Level 4: UI Target ViewModel
             Level4ViewModelSection(
                 nodes = graphNodes,
                 onNodeClick = onNodeClick

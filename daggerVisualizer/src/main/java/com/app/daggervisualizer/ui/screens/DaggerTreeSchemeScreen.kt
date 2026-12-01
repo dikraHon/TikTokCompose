@@ -29,14 +29,12 @@ fun DaggerTreeSchemeScreen(
             .padding(top = 50.dp, bottom = 50.dp)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // 1. Standalone Top Bar Component
             TreeSchemeTopBar(
                 injectedCount = viewModel.graphNodes.count { node -> node.isCreated },
                 totalCount = viewModel.graphNodes.size,
-                onBackToMovies = onBackToMovies,
+                onBackToMovies = onBackToMovies
             )
 
-            // 2. Standalone Interactive Map View (Handles 2D gestures, grid & node sections without square clipping)
             InteractiveMapView(
                 graphNodes = viewModel.graphNodes,
                 isSimulating = viewModel.isSimulatingGraph,

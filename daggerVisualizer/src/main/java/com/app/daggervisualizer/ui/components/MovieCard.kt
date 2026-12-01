@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -122,21 +121,12 @@ fun MovieCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "GetMoviesUseCase",
-                        fontSize = 9.sp,
-                        color = DaggerColors.AccentNeon,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier
-                            .background(Color(0xFF052E16), RoundedCornerShape(4.dp))
-                            .padding(horizontal = 4.dp, vertical = 2.dp)
-                    )
-                    Text(
-                        text = "🎬 Развернуть »",
-                        fontSize = 10.sp,
+                        text = "Details »",
+                        fontSize = 12.sp,
                         color = DaggerColors.AccentCyan,
                         fontWeight = FontWeight.Bold
                     )

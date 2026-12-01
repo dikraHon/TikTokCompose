@@ -20,10 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,8 +37,8 @@ enum class ConnectorType {
 @Composable
 fun TreeFlowConnector(
     label: String,
+    modifier: Modifier = Modifier,
     type: ConnectorType = ConnectorType.ONE_TO_TWO,
-    modifier: Modifier = Modifier
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "FlowConnector")
     val dashPhase by infiniteTransition.animateFloat(
@@ -80,7 +77,6 @@ fun TreeFlowConnector(
                 ConnectorType.ONE_TO_TWO -> {
                     val branchY = height * 0.45f
 
-                    // 1. Top stem down to branch point
                     drawLine(
                         color = neonCyan,
                         start = Offset(midX, 0f),
@@ -89,7 +85,6 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // 2. Horizontal branch line
                     drawLine(
                         color = neonCyan,
                         start = Offset(leftX, branchY),
@@ -98,7 +93,6 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // 3. Left and Right vertical lines down to targets
                     drawLine(
                         color = neonCyan,
                         start = Offset(leftX, branchY),
@@ -114,14 +108,12 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // Connection Dots at endpoints
                     drawCircle(color = neonGreen, radius = 4.5f, center = Offset(leftX, height))
                     drawCircle(color = neonGreen, radius = 4.5f, center = Offset(rightX, height))
                     drawCircle(color = neonCyan, radius = 4f, center = Offset(midX, 0f))
                 }
 
                 ConnectorType.TWO_TO_TWO -> {
-                    // Left vertical line
                     drawLine(
                         color = neonCyan,
                         start = Offset(leftX, 0f),
@@ -130,7 +122,6 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // Right vertical line
                     drawLine(
                         color = neonCyan,
                         start = Offset(rightX, 0f),
@@ -146,7 +137,6 @@ fun TreeFlowConnector(
                 ConnectorType.TWO_TO_ONE -> {
                     val mergeY = height * 0.55f
 
-                    // 1. Left & Right top vertical stems down to merge line
                     drawLine(
                         color = neonCyan,
                         start = Offset(leftX, 0f),
@@ -162,7 +152,6 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // 2. Horizontal merge line
                     drawLine(
                         color = neonCyan,
                         start = Offset(leftX, mergeY),
@@ -171,7 +160,6 @@ fun TreeFlowConnector(
                         pathEffect = pathEffect
                     )
 
-                    // 3. Merged stem down to center target
                     drawLine(
                         color = neonCyan,
                         start = Offset(midX, mergeY),
@@ -196,7 +184,6 @@ fun TreeFlowConnector(
             }
         }
 
-        // Center Label Badge
         Text(
             text = label,
             fontSize = 10.5.sp,

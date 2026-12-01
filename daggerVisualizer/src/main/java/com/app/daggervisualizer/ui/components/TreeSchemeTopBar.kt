@@ -48,7 +48,6 @@ fun TreeSchemeTopBar(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            // Line 1: Back Button & Screen Title
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -81,7 +80,6 @@ fun TreeSchemeTopBar(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Line 2: Header Status Badge placed on a NEW LINE (No longer squished!)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

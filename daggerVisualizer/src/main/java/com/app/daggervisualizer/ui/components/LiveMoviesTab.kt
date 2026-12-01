@@ -14,13 +14,17 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -50,6 +54,7 @@ fun LiveMoviesTab(
             .padding(screenPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // API Stats Header Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = DaggerColors.DarkContainer),
@@ -62,7 +67,7 @@ fun LiveMoviesTab(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "🌐 API: api.poiskkino.dev/v1.5/movie",
                         fontSize = 13.sp,
@@ -76,11 +81,7 @@ fun LiveMoviesTab(
                             fontSize = 12.sp,
                             color = accentNeon
                         )
-                    } ?: Text(
-                        text = "Fetched via Dagger 2 MovieRepositoryImpl & GetMoviesUseCase",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
+                    }
                 }
 
                 IconButton(
@@ -96,6 +97,41 @@ fun LiveMoviesTab(
             }
         }
 
+        // Search Input Bar
+        OutlinedTextField(
+            value = viewModel.searchQuery,
+            onValueChange = { viewModel.onSearchQueryChange(it) },
+            placeholder = { Text(text = "Search movies by title...", fontSize = 13.sp, color = Color.Gray) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search",
+                    tint = accentCyan
+                )
+            },
+            trailingIcon = {
+                if (viewModel.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.onSearchQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Clear",
+                            tint = Color.Gray
+                        )
+                    }
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = DaggerColors.DarkContainer,
+                unfocusedContainerColor = DaggerColors.DarkContainer,
+                focusedBorderColor = accentCyan,
+                unfocusedBorderColor = DaggerColors.BorderDark,
+                focusedTextColor = Color.White,
+                unfocusedTextColor = Color.White
+            ),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
+        )
+
         if (viewModel.isLoading) {
             Box(
                 modifier = Modifier
@@ -107,7 +143,7 @@ fun LiveMoviesTab(
                     CircularProgressIndicator(color = accentCyan)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Executing GetMoviesUseCase via Dagger ViewModelFactory...",
+                        text = "Loading movies...",
                         fontSize = 13.sp,
                         color = Color.LightGray
                     )
@@ -131,6 +167,19 @@ fun LiveMoviesTab(
                         Text("Retry Request")
                     }
                 }
+            }
+        } else if (viewModel.movies.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "🎬 No movies found",
+                    color = Color.Gray,
+                    fontSize = 14.sp
+                )
             }
         } else {
             LazyVerticalGrid(

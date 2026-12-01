@@ -1,8 +1,8 @@
 package com.app.tiktokcompose
 
 import android.app.Application
-import com.app.daggervisualizer.di.DaggerKinoComponent
-import com.app.daggervisualizer.di.KinoComponent
+import com.app.tiktokcompose.di.DaggerKinoComponent
+import com.app.tiktokcompose.di.KinoComponent
 
 class TikTokApplication : Application() {
 

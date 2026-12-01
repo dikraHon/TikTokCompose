@@ -35,6 +35,13 @@ android {
 }
 
 dependencies {
+    implementation(project(":domain"))
+    implementation(project(":data"))
+    implementation(project(":core"))
+    implementation(project(":navigation"))
+    implementation(project(":feature"))
+    implementation(project(":di"))
+
     implementation(project(projectPath = ":keyboardDikra"))
     implementation(project(projectPath = ":showCodeAndroidDikra"))
     implementation(project(projectPath = ":riveExample"))

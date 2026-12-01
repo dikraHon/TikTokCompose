@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,9 +39,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,15 +68,39 @@ fun MiniNodeCard(
         NodeType.INJECTED_TARGET -> DaggerColors.AccentPurple
     }
 
-    // Animated scale when node is active or created
+    val density = LocalDensity.current.density
+
+    // 3D Animated Scale & Tilt
     val animatedScale by animateFloatAsState(
-        targetValue = if (node.isHighlighted) 1.05f else 1.0f,
+        targetValue = if (node.isHighlighted) 1.06f else 1.0f,
         animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
-        label = "CardScale"
+        label = "VolumetricScale"
     )
 
-    // Infinite pulsing glow transition when active
-    val infiniteTransition = rememberInfiniteTransition(label = "GlowPulse")
+    val animatedRotationX by animateFloatAsState(
+        targetValue = if (node.isHighlighted) 6f else 2f,
+        animationSpec = tween(durationMillis = 300),
+        label = "3DRotationX"
+    )
+
+    val animatedRotationY by animateFloatAsState(
+        targetValue = if (node.isHighlighted) -6f else -2f,
+        animationSpec = tween(durationMillis = 300),
+        label = "3DRotationY"
+    )
+
+    // Continuous 3D Floating Float Y Animation
+    val infiniteTransition = rememberInfiniteTransition(label = "3DFloating")
+    val floatY by infiniteTransition.animateFloat(
+        initialValue = -2f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "FloatY"
+    )
+
     val pulseBorderColor by infiniteTransition.animateColor(
         initialValue = DaggerColors.AccentNeon,
         targetValue = DaggerColors.AccentCyan,
@@ -86,41 +114,67 @@ fun MiniNodeCard(
     val borderColor = if (node.isHighlighted) {
         pulseBorderColor
     } else if (node.isCreated) {
-        nodeColor.copy(alpha = 0.8f)
+        nodeColor.copy(alpha = 0.85f)
     } else {
         DaggerColors.BorderDark
     }
 
-    val borderWidth = if (node.isHighlighted) 2.5.dp else 1.dp
+    val borderWidth = if (node.isHighlighted) 3.dp else 1.5.dp
 
+    // Volumetric 3D Glass Gradient Background
     val cardGradient = Brush.verticalGradient(
         colors = listOf(
-            if (node.isHighlighted) Color(0xFF163828) else Color(0xFF243347),
-            if (node.isHighlighted) Color(0xFF0F291E) else Color(0xFF131D2D)
+            if (node.isHighlighted) Color(0xFF1E4632) else Color(0xFF2B3A52),
+            if (node.isHighlighted) Color(0xFF123122) else Color(0xFF182232),
+            if (node.isHighlighted) Color(0xFF0C2016) else Color(0xFF0E1522)
         )
     )
 
-    Card(
+    // Volumetric 3D Bevel Top Highlight
+    val bevelHighlight = Brush.verticalGradient(
+        colors = listOf(
+            Color.White.copy(alpha = if (node.isHighlighted) 0.45f else 0.2f),
+            Color.Transparent
+        )
+    )
+
+    Box(
         modifier = modifier
             .width(280.dp)
             .height(130.dp)
             .graphicsLayer {
                 scaleX = animatedScale
                 scaleY = animatedScale
+                rotationX = animatedRotationX
+                rotationY = animatedRotationY
+                translationY = if (node.isHighlighted || node.isCreated) floatY else 0f
+                cameraDistance = 14f * density
             }
+            .shadow(
+                elevation = if (node.isHighlighted) 16.dp else 8.dp,
+                shape = RoundedCornerShape(16.dp),
+                ambientColor = if (node.isHighlighted) DaggerColors.AccentNeon else Color.Black,
+                spotColor = if (node.isHighlighted) DaggerColors.AccentCyan else Color.Black
+            )
             .clickable { onNodeClick(node) }
             .border(
                 width = borderWidth,
                 color = borderColor,
-                shape = RoundedCornerShape(14.dp)
-            ),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (node.isHighlighted) 10.dp else 4.dp),
-        shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
+            )
+            .background(cardGradient, RoundedCornerShape(16.dp))
     ) {
+        // Top 3D Bevel Edge
         Box(
             modifier = Modifier
-                .background(cardGradient)
+                .fillMaxWidth()
+                .height(3.dp)
+                .background(bevelHighlight)
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(10.dp)
         ) {
             Column(
@@ -134,9 +188,13 @@ fun MiniNodeCard(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(36.dp)
                             .clip(CircleShape)
-                            .background(nodeColor.copy(alpha = 0.25f))
+                            .background(
+                                Brush.radialGradient(
+                                    colors = listOf(nodeColor.copy(alpha = 0.4f), nodeColor.copy(alpha = 0.15f))
+                                )
+                            )
                             .border(1.5.dp, nodeColor, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
@@ -149,7 +207,7 @@ fun MiniNodeCard(
                                 NodeType.FACTORY -> "🏭"
                                 NodeType.INJECTED_TARGET -> "🎯"
                             },
-                            fontSize = 15.sp
+                            fontSize = 16.sp
                         )
                     }
 
@@ -185,7 +243,7 @@ fun MiniNodeCard(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = "Injected",
                             tint = DaggerColors.AccentNeon,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -213,9 +271,9 @@ fun MiniNodeCard(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .background(Color(0xFF0F172A), RoundedCornerShape(6.dp))
-                            .border(1.dp, DaggerColors.AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+                            .border(1.dp, DaggerColors.AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
@@ -236,7 +294,7 @@ fun MiniNodeCard(
                         modifier = Modifier
                             .background(
                                 color = if (node.isCreated) DaggerColors.AccentNeon else DaggerColors.AccentOrange,
-                                shape = RoundedCornerShape(6.dp)
+                                shape = RoundedCornerShape(8.dp)
                             )
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {

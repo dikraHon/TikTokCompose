@@ -46,7 +46,6 @@ fun MapZoomControls(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
         ) {
-            // Zoom In (+)
             IconButton(
                 onClick = onZoomIn,
                 modifier = Modifier.size(36.dp)
@@ -58,7 +57,6 @@ fun MapZoomControls(
                 )
             }
 
-            // Zoom Percentage Display & Reset on Click
             Box(
                 modifier = Modifier
                     .clickable { onResetZoom() }
@@ -74,7 +72,6 @@ fun MapZoomControls(
                 )
             }
 
-            // Zoom Out (—)
             IconButton(
                 onClick = onZoomOut,
                 modifier = Modifier.size(36.dp)
@@ -87,7 +84,6 @@ fun MapZoomControls(
                 )
             }
 
-            // Reset / Fit
             IconButton(
                 onClick = onResetZoom,
                 modifier = Modifier.size(36.dp)

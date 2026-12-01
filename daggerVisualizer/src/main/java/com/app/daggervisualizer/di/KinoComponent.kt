@@ -4,6 +4,7 @@ import com.app.daggervisualizer.data.api.MovieApiService
 import com.app.daggervisualizer.data.repository.MovieRepository
 import com.app.daggervisualizer.domain.usecase.GetMoviesUseCase
 import com.app.daggervisualizer.domain.usecase.GetTokenInfoUseCase
+import com.app.daggervisualizer.domain.usecase.SearchMoviesUseCase
 import com.app.daggervisualizer.ui.DaggerVisualizerViewModel
 import dagger.Component
 import javax.inject.Singleton
@@ -23,6 +24,7 @@ interface KinoComponent {
     fun getMovieRepository(): MovieRepository
     fun getMovieApiService(): MovieApiService
     fun getGetMoviesUseCase(): GetMoviesUseCase
+    fun getSearchMoviesUseCase(): SearchMoviesUseCase
     fun getGetTokenInfoUseCase(): GetTokenInfoUseCase
     fun getDaggerViewModelFactory(): DaggerViewModelFactory
 

@@ -1,8 +1,10 @@
 package com.app.daggervisualizer.data.api
 
+import com.app.daggervisualizer.data.model.MovieDto
 import com.app.daggervisualizer.data.model.MovieResponse
 import com.app.daggervisualizer.data.model.TokenInfoResponse
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface MovieApiService {
@@ -13,6 +15,21 @@ interface MovieApiService {
         @Query("page") page: Int = 1,
         @Query("notNullFields") notNullFields: List<String> = listOf("name", "poster.url")
     ): MovieResponse
+
+    @GET("v1.5/movie/{id}")
+    suspend fun getMovieById(
+        @Path("id") id: Long
+    ): MovieDto
+
+    @GET("v1.5/movie/search")
+    suspend fun searchMovies(
+        @Query("query") query: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 10
+    ): MovieResponse
+
+    @GET("v1.5/movie/random")
+    suspend fun getRandomMovie(): MovieDto
 
     @GET("v1.5/token")
     suspend fun getTokenInfo(): TokenInfoResponse
