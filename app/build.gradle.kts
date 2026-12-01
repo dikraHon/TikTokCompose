@@ -39,7 +39,10 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":core"))
     implementation(project(":navigation"))
-    implementation(project(":feature"))
+    implementation(project(":feature:movies"))
+    implementation(project(":feature:menu"))
+    implementation(project(":feature:moviedetails"))
+    implementation(project(":feature:daggervisualizer"))
     implementation(project(":di"))
 
     implementation(project(projectPath = ":keyboardDikra"))

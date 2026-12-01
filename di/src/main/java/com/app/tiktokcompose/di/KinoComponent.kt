@@ -6,7 +6,9 @@ import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCase
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
-import com.app.tiktokcompose.feature.DaggerVisualizerViewModel
+import com.app.tiktokcompose.feature.daggervisualizer.DaggerGraphViewModel
+import com.app.tiktokcompose.feature.movies.viewmodel.CollectionsViewModel
+import com.app.tiktokcompose.feature.movies.viewmodel.MoviesViewModel
 import dagger.Component
 import javax.inject.Singleton
 
@@ -20,7 +22,9 @@ import javax.inject.Singleton
 )
 interface KinoComponent {
 
-    fun inject(viewModel: DaggerVisualizerViewModel)
+    fun inject(viewModel: MoviesViewModel)
+    fun inject(viewModel: CollectionsViewModel)
+    fun inject(viewModel: DaggerGraphViewModel)
 
     fun getMovieRepository(): MovieRepository
     fun getMovieApiService(): MovieApiService

@@ -13,6 +13,9 @@ import com.app.tiktokcompose.feature.screens.DaggerTreeSchemeScreen
 import com.app.tiktokcompose.feature.screens.GraphNodeNavDestination
 import com.app.tiktokcompose.feature.screens.MovieNavDestination
 import com.app.tiktokcompose.feature.screens.MoviesListPrimaryScreen
+import com.app.tiktokcompose.feature.viewmodel.CollectionsViewModel
+import com.app.tiktokcompose.feature.viewmodel.DaggerGraphViewModel
+import com.app.tiktokcompose.feature.viewmodel.MoviesViewModel
 import com.app.tiktokcompose.navigation.NavRoute
 
 @Composable
@@ -33,7 +36,19 @@ fun DaggerVisualizerScreen(
         }
     }
 
-    val viewModel: DaggerVisualizerViewModel = if (effectiveFactory != null) {
+    val moviesViewModel: MoviesViewModel = if (effectiveFactory != null) {
+        viewModel(factory = effectiveFactory)
+    } else {
+        viewModel()
+    }
+
+    val collectionsViewModel: CollectionsViewModel = if (effectiveFactory != null) {
+        viewModel(factory = effectiveFactory)
+    } else {
+        viewModel()
+    }
+
+    val graphViewModel: DaggerGraphViewModel = if (effectiveFactory != null) {
         viewModel(factory = effectiveFactory)
     } else {
         viewModel()
@@ -47,7 +62,8 @@ fun DaggerVisualizerScreen(
     ) {
         composable<NavRoute.MoviesList> {
             MoviesListPrimaryScreen(
-                viewModel = viewModel,
+                moviesViewModel = moviesViewModel,
+                collectionsViewModel = collectionsViewModel,
                 onOpenDaggerTree = { navController.navigate(NavRoute.DaggerTreeGraph) },
                 onMovieClick = { movie ->
                     navController.navigate(
@@ -66,7 +82,7 @@ fun DaggerVisualizerScreen(
 
         composable<NavRoute.DaggerTreeGraph> {
             DaggerTreeSchemeScreen(
-                viewModel = viewModel,
+                viewModel = graphViewModel,
                 onBackToMovies = { navController.popBackStack() },
                 onNodeClick = { node ->
                     navController.navigate(

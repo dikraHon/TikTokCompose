@@ -16,6 +16,10 @@
             <option value="$PROJECT_DIR$/di" />
             <option value="$PROJECT_DIR$/domain" />
             <option value="$PROJECT_DIR$/feature" />
+            <option value="$PROJECT_DIR$/feature/daggervisualizer" />
+            <option value="$PROJECT_DIR$/feature/menu" />
+            <option value="$PROJECT_DIR$/feature/moviedetails" />
+            <option value="$PROJECT_DIR$/feature/movies" />
             <option value="$PROJECT_DIR$/hazeEffects" />
             <option value="$PROJECT_DIR$/keyboardDikra" />
             <option value="$PROJECT_DIR$/navigation" />

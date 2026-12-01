@@ -25,8 +25,12 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
-    implementation(project(":feature"))
     implementation(project(":core"))
+    implementation(project(":navigation"))
+    implementation(project(":feature:movies"))
+    implementation(project(":feature:menu"))
+    implementation(project(":feature:moviedetails"))
+    implementation(project(":feature:daggervisualizer"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

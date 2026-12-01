@@ -9,14 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.feature.DaggerVisualizerViewModel
 import com.app.tiktokcompose.feature.components.InteractiveMapView
 import com.app.tiktokcompose.feature.components.TreeSchemeTopBar
 import com.app.tiktokcompose.feature.graph.GraphNode
+import com.app.tiktokcompose.feature.viewmodel.DaggerGraphViewModel
 
 @Composable
 fun DaggerTreeSchemeScreen(
-    viewModel: DaggerVisualizerViewModel,
+    viewModel: DaggerGraphViewModel,
     onBackToMovies: () -> Unit,
     onNodeClick: (GraphNode) -> Unit
 ) {

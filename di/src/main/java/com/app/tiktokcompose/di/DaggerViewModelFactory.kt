@@ -6,7 +6,9 @@ import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCase
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
-import com.app.tiktokcompose.feature.DaggerVisualizerViewModel
+import com.app.tiktokcompose.feature.daggervisualizer.DaggerGraphViewModel
+import com.app.tiktokcompose.feature.movies.viewmodel.CollectionsViewModel
+import com.app.tiktokcompose.feature.movies.viewmodel.MoviesViewModel
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -20,14 +22,17 @@ class DaggerViewModelFactory @Inject constructor(
 
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(DaggerVisualizerViewModel::class.java)) {
-            return DaggerVisualizerViewModel(
-                getMoviesUseCase,
-                searchMoviesUseCase,
-                getTokenInfoUseCase,
-                getMovieCollectionsUseCase
-            ) as T
+        return when {
+            modelClass.isAssignableFrom(MoviesViewModel::class.java) -> {
+                MoviesViewModel(getMoviesUseCase, searchMoviesUseCase, getTokenInfoUseCase) as T
+            }
+            modelClass.isAssignableFrom(CollectionsViewModel::class.java) -> {
+                CollectionsViewModel(getMovieCollectionsUseCase) as T
+            }
+            modelClass.isAssignableFrom(DaggerGraphViewModel::class.java) -> {
+                DaggerGraphViewModel() as T
+            }
+            else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
-        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

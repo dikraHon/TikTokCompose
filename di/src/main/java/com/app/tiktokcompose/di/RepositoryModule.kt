@@ -3,7 +3,7 @@ package com.app.tiktokcompose.di
 import com.app.tiktokcompose.data.api.MovieApiService
 import com.app.tiktokcompose.data.repository.MovieRepositoryImpl
 import com.app.tiktokcompose.domain.repository.MovieRepository
-import com.app.tiktokcompose.feature.graph.DaggerGraphTracker
+import com.app.tiktokcompose.feature.daggervisualizer.graph.DaggerGraphTracker
 import dagger.Module
 import dagger.Provides
 import javax.inject.Singleton

@@ -10,7 +10,6 @@ kotlin = "2.3.20"
 composeBom = "2026.09.00"
 riveAndroid = "11.14.1"
 haze = "2.0.1"
-
 dagger = "2.55"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
