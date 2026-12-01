@@ -27,13 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.tiktokcompose.core.theme.DaggerColors
 
-enum class ConnectorType {
-    ONE_TO_TWO,
-    TWO_TO_TWO,
-    TWO_TO_ONE,
-    VERTICAL_LINE
-}
-
 @Composable
 fun TreeFlowConnector(
     label: String,

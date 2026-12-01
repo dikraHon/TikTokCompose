@@ -58,8 +58,6 @@ fun AppNavigationDrawer(
     var tempYearRanges by remember(selectedYearRanges) { mutableStateOf(selectedYearRanges) }
     var tempSortField by remember(selectedSortField) { mutableStateOf(selectedSortField) }
     var tempCategories by remember(selectedCategories) { mutableStateOf(selectedCategories) }
-
-    // Expandable columns states
     var isSortExpanded by remember { mutableStateOf(false) }
     var isGenreExpanded by remember { mutableStateOf(false) }
     var isYearExpanded by remember { mutableStateOf(false) }
@@ -82,33 +80,24 @@ fun AppNavigationDrawer(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Header & API Status
                     DrawerHeader(
                         tokenInfo = tokenInfo,
                         onRefreshData = onRefreshData
                     )
-
-                    // Navigation Tabs
                     DrawerMenuTabs(
                         selectedTab = selectedTab,
                         onSelectTab = onSelectTab
                     )
-
-                    // Random Movie Roulette
                     DrawerRandomMovieCard(
                         randomMovie = randomMovie,
                         isRandomLoading = isRandomLoading,
                         onRollRandomMovie = onRollRandomMovie,
                         onMovieClick = onMovieClick
                     )
-
-                    // Search
                     DrawerSearchSection(
                         searchQuery = searchQuery,
                         onSearchQueryChange = onSearchQueryChange
                     )
-
-                    // Filter & Sort Sections
                     DrawerFilterSections(
                         selectedTab = selectedTab,
                         tempSortField = tempSortField,
@@ -131,8 +120,6 @@ fun AppNavigationDrawer(
                         isCategoryExpanded = isCategoryExpanded,
                         onToggleCategory = { isCategoryExpanded = !isCategoryExpanded }
                     )
-
-                    // Action Buttons (Reset, Apply, Dagger Graph)
                     DrawerActionButtons(
                         onReset = {
                             tempGenres = emptySet()

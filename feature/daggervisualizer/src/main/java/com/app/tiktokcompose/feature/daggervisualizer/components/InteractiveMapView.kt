@@ -61,7 +61,10 @@ fun InteractiveMapView(
                     scaleY = zoomScale
                     translationX = offsetX
                     translationY = offsetY
-                    transformOrigin = TransformOrigin(0.5f, 0.5f)
+                    transformOrigin = TransformOrigin(
+                        pivotFractionX = 0.5f,
+                        pivotFractionY = 0.5f
+                    )
                 }
         ) {
             val gridSpacing = 40.dp.toPx()
