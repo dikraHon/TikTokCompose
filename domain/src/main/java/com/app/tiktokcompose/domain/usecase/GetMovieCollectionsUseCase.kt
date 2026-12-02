@@ -1,6 +1,6 @@
 package com.app.tiktokcompose.domain.usecase
 
-import com.app.tiktokcompose.domain.model.MovieCollectionResponse
+import com.app.tiktokcompose.domain.model.MovieCollectionPage
 import com.app.tiktokcompose.domain.repository.MovieRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -10,7 +10,7 @@ interface GetMovieCollectionsUseCase {
         category: String? = null,
         nextCursor: String? = null,
         limit: Int = 10
-    ): MovieCollectionResponse
+    ): MovieCollectionPage
 }
 
 @Singleton
@@ -21,7 +21,7 @@ class GetMovieCollectionsUseCaseImpl @Inject constructor(
         category: String?,
         nextCursor: String?,
         limit: Int
-    ): MovieCollectionResponse {
+    ): MovieCollectionPage {
         return movieRepository.getMovieCollections(
             category = category,
             nextCursor = nextCursor,

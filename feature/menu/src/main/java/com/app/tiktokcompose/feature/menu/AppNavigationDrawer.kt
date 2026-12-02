@@ -20,8 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.app.tiktokcompose.domain.model.MovieDto
-import com.app.tiktokcompose.domain.model.TokenInfoResponse
+import com.app.tiktokcompose.domain.model.Movie
+import com.app.tiktokcompose.domain.model.TokenInfo
 import com.app.tiktokcompose.feature.menu.components.DrawerActionButtons
 import com.app.tiktokcompose.feature.menu.components.DrawerFilterSections
 import com.app.tiktokcompose.feature.menu.components.DrawerHeader
@@ -38,8 +38,8 @@ fun AppNavigationDrawer(
     selectedYearRanges: Set<String>,
     selectedSortField: String?,
     searchQuery: String,
-    tokenInfo: TokenInfoResponse?,
-    randomMovie: MovieDto?,
+    tokenInfo: TokenInfo?,
+    randomMovie: Movie?,
     isRandomLoading: Boolean,
     onRollRandomMovie: () -> Unit,
     onSelectTab: (MenuTab) -> Unit,
@@ -49,7 +49,7 @@ fun AppNavigationDrawer(
     onResetFilters: () -> Unit,
     onOpenDaggerTree: () -> Unit,
     onRefreshData: () -> Unit,
-    onMovieClick: (MovieDto) -> Unit,
+    onMovieClick: (Movie) -> Unit,
     content: @Composable () -> Unit
 ) {
     val glassBg = Color(0xFF0C101B).copy(alpha = 0.85f)

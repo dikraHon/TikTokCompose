@@ -65,7 +65,7 @@ class DaggerGraphViewModel @Inject constructor() : ViewModel() {
 
     private fun resetGraphState() {
         graphNodes.clear()
-        graphNodes.addAll(DaggerGraphTracker.getInitialGraphNodes())
+        graphNodes.addAll(DaggerGraphTracker.getAllNodes())
     }
 
     private fun updateNodeState(id: String, isCreated: Boolean, address: String) {
@@ -86,33 +86,20 @@ class DaggerGraphViewModel @Inject constructor() : ViewModel() {
             resetGraphState()
             DaggerGraphTracker.clear()
 
-            val sequence = listOf(
-                "component" to "1. DaggerKinoComponent initialized in TikTokApplication",
-                "api_key" to "2. Resolving @ApiKey qualifier parameter",
-                "base_url" to "3. Resolving @BaseUrl qualifier parameter",
-                "okhttp" to "4. Instantiating OkHttpClient (@Singleton)",
-                "retrofit" to "5. Building Retrofit instance with ConverterFactory",
-                "api_service" to "6. Generating Retrofit Proxy for MovieApiService",
-                "repo_module" to "7. Binding MovieRepositoryImpl in RepositoryModule",
-                "repository" to "8. Creating MovieRepositoryImpl",
-                "usecase_module" to "9. Binding GetMoviesUseCase & GetMovieCollectionsUseCase in UseCaseModule",
-                "use_case" to "10. Instantiating UseCaseImpls",
-                "viewmodel" to "11. Injecting ViewModel via DaggerViewModelFactory"
-            )
-
-            for ((nodeId, desc) in sequence) {
-                activeNodeId = nodeId
-                val nodeIndex = graphNodes.indexOfFirst { it.id == nodeId }
+            val currentNodes = DaggerGraphTracker.getAllNodes()
+            for (node in currentNodes) {
+                activeNodeId = node.id
+                val nodeIndex = graphNodes.indexOfFirst { it.id == node.id }
                 if (nodeIndex != -1) {
                     graphNodes[nodeIndex] = graphNodes[nodeIndex].copy(isHighlighted = true)
                 }
 
                 DaggerGraphTracker.log(
                     title = "Resolving Dependency",
-                    detail = desc
+                    detail = "Resolving node: ${node.name} (${node.annotation})"
                 )
 
-                delay(800.milliseconds)
+                delay(600.milliseconds)
 
                 if (nodeIndex != -1) {
                     graphNodes[nodeIndex] = graphNodes[nodeIndex].copy(

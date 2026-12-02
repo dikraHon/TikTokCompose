@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -31,11 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
+import java.util.Locale
 
 @Composable
 fun MovieCard(
-    movie: MovieDto,
+    movie: Movie,
     onClick: () -> Unit
 ) {
     Card(
@@ -50,11 +52,11 @@ fun MovieCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp)
+                    .height(165.dp)
                     .background(Color.Black)
             ) {
-                val imageUrl = movie.poster?.previewUrl ?: movie.poster?.url
-                if (!imageUrl.isNullOrEmpty()) {
+                val imageUrl = movie.posterPreviewUrl.ifEmpty { movie.posterUrl }
+                if (imageUrl.isNotEmpty()) {
                     AsyncImage(
                         model = imageUrl,
                         contentDescription = movie.name,
@@ -70,7 +72,22 @@ fun MovieCard(
                     }
                 }
 
-                movie.rating?.kp?.let { kpRating ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.3f),
+                                    DaggerColors.DarkContainer
+                                ),
+                                startY = 60f
+                            )
+                        )
+                )
+
+                if (movie.rating.kp > 0.0) {
                     Row(
                         modifier = Modifier
                             .padding(8.dp)
@@ -87,7 +104,7 @@ fun MovieCard(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = String.format("%.1f", kpRating),
+                            text = String.format(Locale.US, "%.1f", movie.rating.kp),
                             color = Color.White,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -104,7 +121,7 @@ fun MovieCard(
             ) {
                 Column {
                     Text(
-                        text = movie.name ?: movie.alternativeName ?: "Movie",
+                        text = movie.name.ifEmpty { movie.alternativeName.ifEmpty { "Movie" } },
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontSize = 14.sp,
@@ -113,7 +130,7 @@ fun MovieCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${movie.year ?: ""} ${movie.genres?.firstOrNull()?.name?.let { "• $it" } ?: ""}",
+                        text = "${if (movie.year > 0) movie.year else ""} ${movie.genres.firstOrNull()?.name?.let { "• ${it.replaceFirstChar { char -> if (char.isLowerCase()) char.titlecase() else char.toString() }}" } ?: ""}",
                         fontSize = 12.sp,
                         color = Color.Gray
                     )

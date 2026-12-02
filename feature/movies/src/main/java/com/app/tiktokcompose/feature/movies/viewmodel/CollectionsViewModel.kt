@@ -1,12 +1,13 @@
 package com.app.tiktokcompose.feature.movies.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.app.tiktokcompose.domain.model.MovieCollectionDto
+import com.app.tiktokcompose.domain.model.MovieCollection
 import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -14,47 +15,42 @@ class CollectionsViewModel @Inject constructor(
     private val getMovieCollectionsUseCase: GetMovieCollectionsUseCase
 ) : ViewModel() {
 
-    var selectedCategories by mutableStateOf<Set<String>>(emptySet())
-        private set
-
-    var collections by mutableStateOf<List<MovieCollectionDto>>(emptyList())
-        private set
-
-    var isLoading by mutableStateOf(false)
-        private set
-
-    var errorMessage by mutableStateOf<String?>(null)
-        private set
+    private val _uiState = MutableStateFlow(CollectionsUiState())
+    val uiState: StateFlow<CollectionsUiState> = _uiState.asStateFlow()
 
     init {
         fetchCollections()
     }
 
     fun onCategoriesChange(categories: Set<String>) {
-        selectedCategories = categories
+        _uiState.update { it.copy(selectedCategories = categories) }
         fetchCollections()
     }
 
     fun fetchCollections() {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                if (selectedCategories.isEmpty()) {
+                val selected = _uiState.value.selectedCategories
+                if (selected.isEmpty()) {
                     val response = getMovieCollectionsUseCase(category = null, limit = 12)
-                    collections = response.docs
+                    _uiState.update { it.copy(collections = response.collections, isLoading = false) }
                 } else {
-                    val allDocs = mutableListOf<MovieCollectionDto>()
-                    for (cat in selectedCategories) {
+                    val allDocs = mutableListOf<MovieCollection>()
+                    for (cat in selected) {
                         val resp = getMovieCollectionsUseCase(category = cat, limit = 6)
-                        allDocs.addAll(resp.docs)
+                        allDocs.addAll(resp.collections)
                     }
-                    collections = allDocs.distinctBy { it.name }
+                    val unique = allDocs.distinctBy { it.name }
+                    _uiState.update { it.copy(collections = unique, isLoading = false) }
                 }
             } catch (e: Exception) {
-                errorMessage = e.localizedMessage ?: "Failed to load collections"
-            } finally {
-                isLoading = false
+                _uiState.update {
+                    it.copy(
+                        errorMessage = e.localizedMessage ?: "Failed to load collections",
+                        isLoading = false
+                    )
+                }
             }
         }
     }

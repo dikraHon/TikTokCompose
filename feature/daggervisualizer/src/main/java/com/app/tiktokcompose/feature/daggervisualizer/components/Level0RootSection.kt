@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.app.tiktokcompose.core.theme.DaggerColors
+import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.MiniNodeCard
 import com.app.tiktokcompose.feature.daggervisualizer.graph.GraphNode
 
 @Composable

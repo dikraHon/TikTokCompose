@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
 import com.app.tiktokcompose.feature.menu.AppNavigationDrawer
 import com.app.tiktokcompose.feature.menu.MenuTab
 import com.app.tiktokcompose.feature.movies.components.LiveMoviesTab
@@ -53,7 +54,7 @@ fun MoviesListPrimaryScreen(
     moviesViewModel: MoviesViewModel,
     collectionsViewModel: CollectionsViewModel,
     onOpenDaggerTree: () -> Unit,
-    onMovieClick: (MovieDto) -> Unit
+    onMovieClick: (Movie) -> Unit
 ) {
     val darkBg = DaggerColors.DarkBg
     val accentCyan = DaggerColors.AccentCyan
@@ -61,17 +62,20 @@ fun MoviesListPrimaryScreen(
     val scope = rememberCoroutineScope()
     var currentTab by remember { mutableStateOf("MOVIES") }
 
+    val moviesUiState by moviesViewModel.uiState.collectAsState()
+    val collectionsUiState by collectionsViewModel.uiState.collectAsState()
+
     AppNavigationDrawer(
         drawerState = drawerState,
         selectedTab = if (currentTab == "MOVIES") MenuTab.MOVIES else MenuTab.COLLECTIONS,
-        selectedCategories = collectionsViewModel.selectedCategories,
-        selectedGenres = moviesViewModel.selectedGenres,
-        selectedYearRanges = moviesViewModel.selectedYearRanges,
-        selectedSortField = moviesViewModel.selectedSortField,
-        searchQuery = moviesViewModel.searchQuery,
-        tokenInfo = moviesViewModel.tokenInfo,
-        randomMovie = moviesViewModel.randomMovie,
-        isRandomLoading = moviesViewModel.isRandomLoading,
+        selectedCategories = collectionsUiState.selectedCategories,
+        selectedGenres = moviesUiState.selectedGenres,
+        selectedYearRanges = moviesUiState.selectedYearRanges,
+        selectedSortField = moviesUiState.selectedSortField,
+        searchQuery = moviesUiState.searchQuery,
+        tokenInfo = moviesUiState.tokenInfo,
+        randomMovie = moviesUiState.randomMovie,
+        isRandomLoading = moviesUiState.isRandomLoading,
         onRollRandomMovie = { moviesViewModel.fetchRandomMovie() },
         onSelectTab = { tab ->
             currentTab = if (tab == MenuTab.MOVIES) "MOVIES" else "COLLECTIONS"
@@ -132,7 +136,7 @@ fun MoviesListPrimaryScreen(
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
-                            if (moviesViewModel.activeFilterCount > 0) {
+                            if (moviesUiState.activeFilterCount > 0) {
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
@@ -142,7 +146,7 @@ fun MoviesListPrimaryScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "${moviesViewModel.activeFilterCount}",
+                                        text = "${moviesUiState.activeFilterCount}",
                                         color = Color.Black,
                                         fontSize = 9.sp,
                                         fontWeight = FontWeight.ExtraBold

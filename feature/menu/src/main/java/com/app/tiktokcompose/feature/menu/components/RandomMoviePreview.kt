@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
 
 @Composable
 fun RandomMoviePreview(
-    movie: MovieDto,
+    movie: Movie,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -53,7 +53,7 @@ fun RandomMoviePreview(
 
 @Composable
 private fun MoviePosterThumbnail(
-    movie: MovieDto,
+    movie: Movie,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -65,8 +65,8 @@ private fun MoviePosterThumbnail(
                 shape = RoundedCornerShape(6.dp)
             )
     ) {
-        val posterUrl = movie.poster?.previewUrl ?: movie.poster?.url
-        if (!posterUrl.isNullOrEmpty()) {
+        val posterUrl = movie.posterPreviewUrl.ifEmpty { movie.posterUrl }
+        if (posterUrl.isNotEmpty()) {
             AsyncImage(
                 model = posterUrl,
                 contentDescription = movie.name,
@@ -86,12 +86,12 @@ private fun MoviePosterThumbnail(
 
 @Composable
 private fun MovieInfoColumn(
-    movie: MovieDto,
+    movie: Movie,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
         Text(
-            text = movie.name ?: movie.alternativeName ?: "Фильм",
+            text = movie.name.ifEmpty { movie.alternativeName.ifEmpty { "Фильм" } },
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = Color.White,
@@ -105,7 +105,7 @@ private fun MovieInfoColumn(
 
 @Composable
 private fun MovieMetaRow(
-    movie: MovieDto,
+    movie: Movie,
     modifier: Modifier = Modifier
 ) {
     val locale = LocalLocale.current.platformLocale
@@ -114,12 +114,12 @@ private fun MovieMetaRow(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        movie.rating?.kp?.let { rating ->
-            RatingBadge(rating = rating.toFloat(), locale = locale)
+        if (movie.rating.kp > 0.0) {
+            RatingBadge(rating = movie.rating.kp.toFloat(), locale = locale)
             Spacer(modifier = Modifier.width(6.dp))
         }
         Text(
-            text = "${movie.year ?: ""}",
+            text = if (movie.year > 0) "${movie.year}" else "",
             fontSize = 11.sp,
             color = Color.Gray
         )

@@ -1,69 +1,52 @@
 package com.app.tiktokcompose.feature.movies.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.app.tiktokcompose.domain.model.MovieDto
-import com.app.tiktokcompose.domain.model.TokenInfoResponse
+import com.app.tiktokcompose.domain.model.Movie
+import com.app.tiktokcompose.domain.model.TokenInfo
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
+import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCase
+import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
+import com.app.tiktokcompose.feature.daggervisualizer.graph.DaggerReflectionScanner
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class MoviesViewModel @Inject constructor(
     private val getMoviesUseCase: GetMoviesUseCase,
     private val searchMoviesUseCase: SearchMoviesUseCase,
-    private val getTokenInfoUseCase: GetTokenInfoUseCase
+    private val getTokenInfoUseCase: GetTokenInfoUseCase,
+    private val getSimilarMoviesUseCase: GetSimilarMoviesUseCase
 ) : ViewModel() {
 
-    var movies by mutableStateOf<List<MovieDto>>(emptyList())
-        private set
+    private val _uiState = MutableStateFlow(MoviesUiState())
+    val uiState: StateFlow<MoviesUiState> = _uiState.asStateFlow()
 
-    var searchQuery by mutableStateOf("")
-        private set
-
-    var selectedGenres by mutableStateOf<Set<String>>(emptySet())
-        private set
-
-    var selectedYearRanges by mutableStateOf<Set<String>>(emptySet())
-        private set
-
-    var selectedSortField by mutableStateOf<String?>(null)
-        private set
-
-    var randomMovie by mutableStateOf<MovieDto?>(null)
-        private set
-
-    var isRandomLoading by mutableStateOf(false)
-        private set
-
-    var tokenInfo by mutableStateOf<TokenInfoResponse?>(null)
-        private set
-
-    var isLoading by mutableStateOf(false)
-        private set
-
-    var errorMessage by mutableStateOf<String?>(null)
-        private set
-
-    val activeFilterCount: Int
-        get() {
-            var count = 0
-            if (selectedGenres.isNotEmpty()) count += selectedGenres.size
-            if (selectedYearRanges.isNotEmpty()) count += selectedYearRanges.size
-            if (selectedSortField != null) count++
-            return count
-        }
+    private val _similarMovies = MutableStateFlow<List<Movie>>(emptyList())
+    val similarMovies: StateFlow<List<Movie>> = _similarMovies.asStateFlow()
 
     init {
+        DaggerReflectionScanner.scan(GetSimilarMoviesUseCaseImpl::class.java)
         fetchMovies()
     }
 
+    fun loadSimilarMovies(movieId: Long) {
+        viewModelScope.launch {
+            runCatching {
+                getSimilarMoviesUseCase(movieId)
+            }.onSuccess { movies ->
+                _similarMovies.value = movies
+            }
+        }
+    }
+
     fun onSearchQueryChange(newQuery: String) {
-        searchQuery = newQuery
+        _uiState.update { it.copy(searchQuery = newQuery) }
         if (newQuery.isBlank()) {
             fetchFilteredMovies()
         } else {
@@ -73,52 +56,62 @@ class MoviesViewModel @Inject constructor(
 
     fun searchMovies(query: String) {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val list = searchMoviesUseCase(query = query, page = 1)
-                movies = list
+                _uiState.update { it.copy(movies = list, isLoading = false) }
             } catch (e: Exception) {
-                errorMessage = e.localizedMessage ?: "Search failed"
-            } finally {
-                isLoading = false
+                _uiState.update {
+                    it.copy(
+                        errorMessage = e.localizedMessage ?: "Search failed",
+                        isLoading = false
+                    )
+                }
             }
         }
     }
 
     fun applyFilters(genres: Set<String>, yearRanges: Set<String>, sortField: String?) {
-        selectedGenres = genres
-        selectedYearRanges = yearRanges
-        selectedSortField = sortField
+        _uiState.update {
+            it.copy(
+                selectedGenres = genres,
+                selectedYearRanges = yearRanges,
+                selectedSortField = sortField
+            )
+        }
         fetchFilteredMovies()
     }
 
     fun resetFilters() {
-        selectedGenres = emptySet()
-        selectedYearRanges = emptySet()
-        selectedSortField = null
+        _uiState.update {
+            it.copy(
+                selectedGenres = emptySet(),
+                selectedYearRanges = emptySet(),
+                selectedSortField = null
+            )
+        }
         fetchMovies()
     }
 
     fun fetchFilteredMovies() {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 var list = getMoviesUseCase(page = 1)
 
-                if (selectedGenres.isNotEmpty()) {
+                val state = _uiState.value
+                if (state.selectedGenres.isNotEmpty()) {
                     list = list.filter { movie ->
-                        movie.genres?.any { g ->
-                            selectedGenres.any { sg -> g.name.equals(sg, ignoreCase = true) }
-                        } == true
+                        movie.genres.any { g ->
+                            state.selectedGenres.any { sg -> g.name.equals(sg, ignoreCase = true) }
+                        }
                     }
                 }
 
-                if (selectedYearRanges.isNotEmpty()) {
+                if (state.selectedYearRanges.isNotEmpty()) {
                     list = list.filter { movie ->
-                        val y = movie.year ?: 0
-                        selectedYearRanges.any { range ->
+                        val y = movie.year
+                        state.selectedYearRanges.any { range ->
                             val parts = range.split("-").mapNotNull { it.toIntOrNull() }
                             if (parts.size == 2) {
                                 y in parts[0]..parts[1]
@@ -127,59 +120,75 @@ class MoviesViewModel @Inject constructor(
                     }
                 }
 
-                selectedSortField?.let { field ->
+                state.selectedSortField?.let { field ->
                     list = when (field) {
-                        "rating.kp" -> list.sortedByDescending { it.rating?.kp ?: 0.0 }
-                        "year" -> list.sortedByDescending { it.year ?: 0 }
-                        "name" -> list.sortedBy { it.name ?: "" }
+                        "rating.kp" -> list.sortedByDescending { it.rating.kp }
+                        "year" -> list.sortedByDescending { it.year }
+                        "name" -> list.sortedBy { it.name }
                         else -> list
                     }
                 }
 
-                movies = list
+                _uiState.update { it.copy(movies = list, isLoading = false) }
             } catch (e: Exception) {
-                errorMessage = e.localizedMessage ?: "Failed to load filtered movies"
-            } finally {
-                isLoading = false
+                _uiState.update {
+                    it.copy(
+                        errorMessage = e.localizedMessage ?: "Failed to load filtered movies",
+                        isLoading = false
+                    )
+                }
             }
         }
     }
 
     fun fetchMovies() {
         viewModelScope.launch {
-            isLoading = true
-            errorMessage = null
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val list = getMoviesUseCase(page = 1)
-                movies = list
-                if (movies.isNotEmpty() && randomMovie == null) {
-                    randomMovie = movies.shuffled().firstOrNull()
+                var currentRandom = _uiState.value.randomMovie
+                if (list.isNotEmpty() && currentRandom == null) {
+                    currentRandom = list.shuffled().firstOrNull()
                 }
+                var tokenInfo: TokenInfo? = null
                 try {
                     tokenInfo = getTokenInfoUseCase()
                 } catch (_: Exception) {
                 }
+
+                _uiState.update {
+                    it.copy(
+                        movies = list,
+                        randomMovie = currentRandom,
+                        tokenInfo = tokenInfo ?: it.tokenInfo,
+                        isLoading = false
+                    )
+                }
             } catch (e: Exception) {
-                errorMessage = e.localizedMessage ?: "Failed to load movies"
-            } finally {
-                isLoading = false
+                _uiState.update {
+                    it.copy(
+                        errorMessage = e.localizedMessage ?: "Failed to load movies",
+                        isLoading = false
+                    )
+                }
             }
         }
     }
 
     fun fetchRandomMovie() {
         viewModelScope.launch {
-            isRandomLoading = true
+            _uiState.update { it.copy(isRandomLoading = true) }
             try {
-                if (movies.isNotEmpty()) {
-                    randomMovie = movies.shuffled().firstOrNull()
+                val currentMovies = _uiState.value.movies
+                val selected = if (currentMovies.isNotEmpty()) {
+                    currentMovies.shuffled().firstOrNull()
                 } else {
                     val list = getMoviesUseCase(page = (1..5).random())
-                    randomMovie = list.shuffled().firstOrNull()
+                    list.shuffled().firstOrNull()
                 }
+                _uiState.update { it.copy(randomMovie = selected, isRandomLoading = false) }
             } catch (_: Exception) {
-            } finally {
-                isRandomLoading = false
+                _uiState.update { it.copy(isRandomLoading = false) }
             }
         }
     }

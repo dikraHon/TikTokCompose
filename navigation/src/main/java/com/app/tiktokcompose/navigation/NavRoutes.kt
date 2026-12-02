@@ -28,7 +28,17 @@ sealed interface NavRoute {
         val name: String,
         val year: Int,
         val kpRating: Float,
+        val imdbRating: Float = 0f,
+        val tmdbRating: Float = 0f,
+        val filmCriticsRating: Float = 0f,
+        val russianCriticsRating: Float = 0f,
+        val awaitRating: Float = 0f,
         val posterUrl: String,
-        val genres: String
+        val genres: String,
+        val description: String = "",
+        val shortDescription: String = "",
+        val movieLength: Int = 0,
+        val alternativeName: String = "",
+        val countries: String = ""
     ) : NavRoute
 }

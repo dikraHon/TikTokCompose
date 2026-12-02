@@ -36,14 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
 
 @Composable
 fun RandomMovieCard(
-    movie: MovieDto?,
+    movie: Movie?,
     isLoading: Boolean,
     onRollAgain: () -> Unit,
-    onClickMovie: (MovieDto) -> Unit
+    onClickMovie: (Movie) -> Unit
 ) {
     val accentGold = DaggerColors.AccentGold
     val accentCyan = DaggerColors.AccentCyan
@@ -112,8 +112,8 @@ fun RandomMovieCard(
                             .height(115.dp)
                             .background(Color.Black, RoundedCornerShape(10.dp))
                     ) {
-                        val posterUrl = movie.poster?.previewUrl ?: movie.poster?.url
-                        if (!posterUrl.isNullOrEmpty()) {
+                        val posterUrl = movie.posterPreviewUrl.ifEmpty { movie.posterUrl }
+                        if (posterUrl.isNotEmpty()) {
                             AsyncImage(
                                 model = posterUrl,
                                 contentDescription = movie.name,
@@ -134,7 +134,7 @@ fun RandomMovieCard(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = movie.name ?: movie.alternativeName ?: "Movie",
+                            text = movie.name.ifEmpty { movie.alternativeName.ifEmpty { "Movie" } },
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -145,7 +145,7 @@ fun RandomMovieCard(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            movie.rating?.kp?.let { kpRating ->
+                            if (movie.rating.kp > 0.0) {
                                 Icon(
                                     imageVector = Icons.Default.Star,
                                     contentDescription = null,
@@ -154,7 +154,7 @@ fun RandomMovieCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = String.format("%.1f", kpRating),
+                                    text = String.format("%.1f", movie.rating.kp),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -162,16 +162,17 @@ fun RandomMovieCard(
                                 Spacer(modifier = Modifier.width(8.dp))
                             }
                             Text(
-                                text = "${movie.year ?: ""} ${movie.genres?.firstOrNull()?.name?.let { "• $it" } ?: ""}",
+                                text = "${if (movie.year > 0) movie.year else ""} ${movie.genres.firstOrNull()?.name?.let { "• $it" } ?: ""}",
                                 fontSize = 12.sp,
                                 color = Color.Gray
                             )
                         }
 
-                        if (!movie.description.isNullOrEmpty() || !movie.shortDescription.isNullOrEmpty()) {
+                        val desc = movie.shortDescription.ifEmpty { movie.description }
+                        if (desc.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = movie.shortDescription ?: movie.description ?: "",
+                                text = desc,
                                 fontSize = 11.sp,
                                 color = Color.LightGray,
                                 maxLines = 2,

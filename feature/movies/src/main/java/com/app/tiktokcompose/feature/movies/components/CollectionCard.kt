@@ -27,11 +27,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieCollectionDto
+import com.app.tiktokcompose.domain.model.MovieCollection
 
 @Composable
 fun CollectionCard(
-    collection: MovieCollectionDto,
+    collection: MovieCollection,
     onClick: () -> Unit
 ) {
     Card(
@@ -49,8 +49,8 @@ fun CollectionCard(
                     .height(150.dp)
                     .background(Color.Black)
             ) {
-                val coverUrl = collection.cover?.previewUrl ?: collection.cover?.url
-                if (!coverUrl.isNullOrEmpty()) {
+                val coverUrl = collection.coverPreviewUrl.ifEmpty { collection.coverUrl }
+                if (coverUrl.isNotEmpty()) {
                     AsyncImage(
                         model = coverUrl,
                         contentDescription = collection.name,
@@ -66,7 +66,7 @@ fun CollectionCard(
                     }
                 }
 
-                collection.category?.let { cat ->
+                if (collection.category.isNotEmpty()) {
                     Box(
                         modifier = Modifier
                             .padding(8.dp)
@@ -75,7 +75,7 @@ fun CollectionCard(
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = cat,
+                            text = collection.category,
                             color = Color.Black,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -92,7 +92,7 @@ fun CollectionCard(
             ) {
                 Column {
                     Text(
-                        text = collection.name ?: "Movie Collection",
+                        text = collection.name.ifEmpty { "Movie Collection" },
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontSize = 14.sp,
@@ -101,7 +101,7 @@ fun CollectionCard(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "🎬 Movies count: ${collection.moviesCount ?: 0}",
+                        text = "🎬 Movies count: ${collection.moviesCount}",
                         fontSize = 12.sp,
                         color = DaggerColors.AccentNeon,
                         fontFamily = FontFamily.Monospace

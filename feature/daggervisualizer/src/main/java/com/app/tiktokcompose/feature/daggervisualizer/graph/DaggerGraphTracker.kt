@@ -40,9 +40,18 @@ data class DaggerLogEntry(
 object DaggerGraphTracker {
     val logs = mutableStateListOf<DaggerLogEntry>()
     val currentStep = mutableStateOf(0)
-    val nodes = mutableStateListOf<GraphNode>()
+    val registeredNodes = mutableStateListOf<GraphNode>()
 
     private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+
+    fun registerNode(node: GraphNode) {
+        val existingIndex = registeredNodes.indexOfFirst { it.id == node.id }
+        if (existingIndex != -1) {
+            registeredNodes[existingIndex] = node
+        } else {
+            registeredNodes.add(node)
+        }
+    }
 
     fun log(title: String, detail: String, codeSnippet: String = "") {
         val entry = DaggerLogEntry(
@@ -58,6 +67,13 @@ object DaggerGraphTracker {
     fun clear() {
         logs.clear()
         currentStep.value = 0
+    }
+
+    fun getAllNodes(): List<GraphNode> {
+        val initial = getInitialGraphNodes()
+        val initialIds = initial.map { it.id }.toSet()
+        val custom = registeredNodes.filter { it.id !in initialIds }
+        return initial + custom
     }
 
     fun getInitialGraphNodes(): List<GraphNode> {

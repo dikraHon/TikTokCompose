@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.TokenInfoResponse
+import com.app.tiktokcompose.domain.model.TokenInfo
 
 @Composable
 fun DrawerHeader(
-    tokenInfo: TokenInfoResponse?,
+    tokenInfo: TokenInfo?,
     onRefreshData: () -> Unit
 ) {
     val accentCyan = DaggerColors.AccentCyan

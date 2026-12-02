@@ -1,9 +1,9 @@
 package com.app.tiktokcompose.data.api
 
-import com.app.tiktokcompose.domain.model.MovieCollectionResponse
-import com.app.tiktokcompose.domain.model.MovieDto
-import com.app.tiktokcompose.domain.model.MovieResponse
-import com.app.tiktokcompose.domain.model.TokenInfoResponse
+import com.app.tiktokcompose.data.model.MovieCollectionResponse
+import com.app.tiktokcompose.data.model.MovieDto
+import com.app.tiktokcompose.data.model.MovieResponse
+import com.app.tiktokcompose.data.model.TokenInfoResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query

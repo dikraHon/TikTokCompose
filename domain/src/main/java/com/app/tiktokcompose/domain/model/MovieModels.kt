@@ -1,81 +1,65 @@
 package com.app.tiktokcompose.domain.model
 
-import com.google.gson.annotations.SerializedName
-
-data class MovieResponse(
-    @SerializedName("docs") val docs: List<MovieDto> = emptyList(),
-    @SerializedName("total") val total: Int? = null,
-    @SerializedName("limit") val limit: Int? = null,
-    @SerializedName("page") val page: Int? = null,
-    @SerializedName("pages") val pages: Int? = null,
-    @SerializedName("next") val next: String? = null,
-    @SerializedName("hasNext") val hasNext: Boolean? = null
+data class Movie(
+    val id: Long,
+    val name: String = "",
+    val alternativeName: String = "",
+    val enName: String = "",
+    val year: Int = 0,
+    val description: String = "",
+    val shortDescription: String = "",
+    val movieLength: Int = 0,
+    val rating: Rating = Rating(),
+    val posterUrl: String = "",
+    val posterPreviewUrl: String = "",
+    val backdropUrl: String = "",
+    val genres: List<Genre> = emptyList(),
+    val countries: List<Country> = emptyList(),
+    val type: String = ""
 )
 
-data class MovieDto(
-    @SerializedName("id") val id: Long,
-    @SerializedName("name") val name: String? = null,
-    @SerializedName("alternativeName") val alternativeName: String? = null,
-    @SerializedName("enName") val enName: String? = null,
-    @SerializedName("year") val year: Int? = null,
-    @SerializedName("description") val description: String? = null,
-    @SerializedName("shortDescription") val shortDescription: String? = null,
-    @SerializedName("movieLength") val movieLength: Int? = null,
-    @SerializedName("rating") val rating: RatingDto? = null,
-    @SerializedName("poster") val poster: ImageUrlDto? = null,
-    @SerializedName("backdrop") val backdrop: ImageUrlDto? = null,
-    @SerializedName("genres") val genres: List<GenreDto>? = emptyList(),
-    @SerializedName("countries") val countries: List<CountryDto>? = emptyList(),
-    @SerializedName("type") val type: String? = null
+data class Rating(
+    val kp: Double = 0.0,
+    val imdb: Double = 0.0,
+    val tmdb: Double = 0.0,
+    val filmCritics: Double = 0.0,
+    val russianFilmCritics: Double = 0.0,
+    val await: Double = 0.0
 )
 
-data class RatingDto(
-    @SerializedName("kp") val kp: Double? = null,
-    @SerializedName("imdb") val imdb: Double? = null
+data class Genre(
+    val name: String = ""
 )
 
-data class ImageUrlDto(
-    @SerializedName("url") val url: String? = null,
-    @SerializedName("previewUrl") val previewUrl: String? = null
+data class Country(
+    val name: String = ""
 )
 
-data class GenreDto(
-    @SerializedName("name") val name: String? = null
+data class TokenInfo(
+    val requestsLimit: Int = 0,
+    val requestsUsed: Int = 0,
+    val requestsRemaining: Int = 0,
+    val ttl: Int = 0,
+    val resetAt: String = ""
 )
 
-data class CountryDto(
-    @SerializedName("name") val name: String? = null
+data class MovieCollection(
+    val category: String = "",
+    val slug: String = "",
+    val moviesCount: Int = 0,
+    val coverUrl: String = "",
+    val coverPreviewUrl: String = "",
+    val name: String = "",
+    val updatedAt: String = "",
+    val createdAt: String = ""
 )
 
-data class TokenInfoResponse(
-    @SerializedName("requestsLimit") val requestsLimit: Int? = null,
-    @SerializedName("requestsUsed") val requestsUsed: Int? = null,
-    @SerializedName("requestsRemaining") val requestsRemaining: Int? = null,
-    @SerializedName("ttl") val ttl: Int? = null,
-    @SerializedName("resetAt") val resetAt: String? = null
-)
-
-data class MovieCollectionResponse(
-    @SerializedName("docs") val docs: List<MovieCollectionDto> = emptyList(),
-    @SerializedName("limit") val limit: Int? = null,
-    @SerializedName("next") val next: String? = null,
-    @SerializedName("prev") val prev: String? = null,
-    @SerializedName("hasNext") val hasNext: Boolean? = null,
-    @SerializedName("hasPrev") val hasPrev: Boolean? = null,
-    @SerializedName("total") val total: Int? = null
-)
-
-data class MovieCollectionDto(
-    @SerializedName("category") val category: String? = null,
-    @SerializedName("slug") val slug: String? = null,
-    @SerializedName("moviesCount") val moviesCount: Int? = null,
-    @SerializedName("cover") val cover: CollectionCoverDto? = null,
-    @SerializedName("name") val name: String? = null,
-    @SerializedName("updatedAt") val updatedAt: String? = null,
-    @SerializedName("createdAt") val createdAt: String? = null
-)
-
-data class CollectionCoverDto(
-    @SerializedName("url") val url: String? = null,
-    @SerializedName("previewUrl") val previewUrl: String? = null
+data class MovieCollectionPage(
+    val collections: List<MovieCollection> = emptyList(),
+    val limit: Int = 0,
+    val next: String? = null,
+    val prev: String? = null,
+    val hasNext: Boolean = false,
+    val hasPrev: Boolean = false,
+    val total: Int = 0
 )

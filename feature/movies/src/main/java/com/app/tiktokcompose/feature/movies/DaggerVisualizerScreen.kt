@@ -68,11 +68,21 @@ fun DaggerVisualizerScreen(
                     navController.navigate(
                         NavRoute.MovieDetailScreen(
                             movieId = movie.id,
-                            name = movie.name ?: movie.alternativeName ?: "Movie",
-                            year = movie.year ?: 0,
-                            kpRating = (movie.rating?.kp ?: 0.0).toFloat(),
-                            posterUrl = movie.poster?.url ?: movie.poster?.previewUrl ?: "",
-                            genres = movie.genres?.mapNotNull { it.name }?.joinToString() ?: ""
+                            name = movie.name.ifEmpty { movie.alternativeName.ifEmpty { "Movie" } },
+                            year = movie.year,
+                            kpRating = movie.rating.kp.toFloat(),
+                            imdbRating = movie.rating.imdb.toFloat(),
+                            tmdbRating = movie.rating.tmdb.toFloat(),
+                            filmCriticsRating = movie.rating.filmCritics.toFloat(),
+                            russianCriticsRating = movie.rating.russianFilmCritics.toFloat(),
+                            awaitRating = movie.rating.await.toFloat(),
+                            posterUrl = movie.posterUrl.ifEmpty { movie.posterPreviewUrl },
+                            genres = movie.genres.joinToString { it.name },
+                            description = movie.description,
+                            shortDescription = movie.shortDescription,
+                            movieLength = movie.movieLength,
+                            alternativeName = movie.alternativeName,
+                            countries = movie.countries.joinToString { it.name }
                         )
                     )
                 }

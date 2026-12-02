@@ -15,6 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,7 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.tiktokcompose.core.theme.DaggerColors
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
 import com.app.tiktokcompose.feature.movies.viewmodel.CollectionsViewModel
 import com.app.tiktokcompose.feature.movies.viewmodel.MoviesViewModel
 
@@ -33,9 +35,11 @@ fun LiveMoviesTab(
     selectedTab: String,
     isWide: Boolean,
     screenPadding: Dp,
-    onMovieClick: (MovieDto) -> Unit
+    onMovieClick: (Movie) -> Unit
 ) {
     val accentCyan = DaggerColors.AccentCyan
+    val moviesUiState by moviesViewModel.uiState.collectAsState()
+    val collectionsUiState by collectionsViewModel.uiState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -43,8 +47,8 @@ fun LiveMoviesTab(
             .padding(screenPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        val isLoading = if (selectedTab == "MOVIES") moviesViewModel.isLoading else collectionsViewModel.isLoading
-        val errorMessage = if (selectedTab == "MOVIES") moviesViewModel.errorMessage else collectionsViewModel.errorMessage
+        val isLoading = if (selectedTab == "MOVIES") moviesUiState.isLoading else collectionsUiState.isLoading
+        val errorMessage = if (selectedTab == "MOVIES") moviesUiState.errorMessage else collectionsUiState.errorMessage
 
         if (isLoading) {
             Box(
@@ -84,7 +88,7 @@ fun LiveMoviesTab(
                     }
                 }
             }
-        } else if (selectedTab == "MOVIES" && moviesViewModel.movies.isEmpty()) {
+        } else if (selectedTab == "MOVIES" && moviesUiState.movies.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -97,7 +101,7 @@ fun LiveMoviesTab(
                     fontSize = 14.sp
                 )
             }
-        } else if (selectedTab == "COLLECTIONS" && collectionsViewModel.collections.isEmpty()) {
+        } else if (selectedTab == "COLLECTIONS" && collectionsUiState.collections.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -118,7 +122,7 @@ fun LiveMoviesTab(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(items = moviesViewModel.movies) { movie ->
+                    items(items = moviesUiState.movies) { movie ->
                         MovieCard(movie = movie, onClick = { onMovieClick(movie) })
                     }
                 }
@@ -129,12 +133,12 @@ fun LiveMoviesTab(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(items = collectionsViewModel.collections) { collection ->
+                    items(items = collectionsUiState.collections) { collection ->
                         CollectionCard(
                             collection = collection,
                             onClick = {
-                                collection.category?.let { cat ->
-                                    collectionsViewModel.onCategoriesChange(setOf(cat))
+                                if (collection.category.isNotEmpty()) {
+                                    collectionsViewModel.onCategoriesChange(setOf(collection.category))
                                 }
                             }
                         )

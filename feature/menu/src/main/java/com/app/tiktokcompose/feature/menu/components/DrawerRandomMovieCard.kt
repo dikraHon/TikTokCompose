@@ -13,14 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.app.tiktokcompose.domain.model.MovieDto
+import com.app.tiktokcompose.domain.model.Movie
 
 @Composable
 fun DrawerRandomMovieCard(
-    randomMovie: MovieDto?,
+    randomMovie: Movie?,
     isRandomLoading: Boolean,
     onRollRandomMovie: () -> Unit,
-    onMovieClick: (MovieDto) -> Unit
+    onMovieClick: (Movie) -> Unit
 ) {
     val glassCard = Color(0xFF141A29).copy(alpha = 0.85f)
 
