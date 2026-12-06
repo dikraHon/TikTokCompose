@@ -69,12 +69,6 @@ fun TreeSchemeTopBar(
                         fontWeight = FontWeight.Bold,
                         color = accentCyan
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Pinch or use +/- to Zoom • Drag to Pan map",
-                        fontSize = 11.sp,
-                        color = Color.Gray
-                    )
                 }
             }
 

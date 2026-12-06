@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCase
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
-import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCase
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
 import com.app.tiktokcompose.feature.daggervisualizer.DaggerGraphViewModel
@@ -21,8 +20,7 @@ class DaggerViewModelFactory @Inject constructor(
     private val getMoviesUseCase: GetMoviesUseCase,
     private val searchMoviesUseCase: SearchMoviesUseCase,
     private val getTokenInfoUseCase: GetTokenInfoUseCase,
-    private val getMovieCollectionsUseCase: GetMovieCollectionsUseCase,
-    private val getSimilarMoviesUseCase: GetSimilarMoviesUseCase
+    private val getMovieCollectionsUseCase: GetMovieCollectionsUseCase
 ) : ViewModelProvider.Factory {
 
     init {
@@ -73,7 +71,7 @@ class DaggerViewModelFactory @Inject constructor(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(MoviesViewModel::class.java) -> {
-                MoviesViewModel(getMoviesUseCase, searchMoviesUseCase, getTokenInfoUseCase, getSimilarMoviesUseCase) as T
+                MoviesViewModel(getMoviesUseCase, searchMoviesUseCase, getTokenInfoUseCase) as T
             }
             modelClass.isAssignableFrom(CollectionsViewModel::class.java) -> {
                 CollectionsViewModel(getMovieCollectionsUseCase) as T

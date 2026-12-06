@@ -41,7 +41,7 @@ fun MapTreeContent(
         Column(
             modifier = Modifier
                 .wrapContentSize(align = Alignment.TopCenter, unbounded = true)
-                .requiredWidth(640.dp)
+                .requiredWidth(760.dp)
                 .padding(vertical = 32.dp, horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally

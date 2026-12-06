@@ -1,8 +1,10 @@
 package com.app.tiktokcompose.feature.daggervisualizer.components.mininode
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,24 +16,52 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.parts.NodeDescription
 import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.parts.NodeFooter
 import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.parts.NodeHeader
 import com.app.tiktokcompose.feature.daggervisualizer.graph.GraphNode
+import kotlinx.coroutines.delay
 
 @Composable
 fun MiniNodeCard(
     node: GraphNode,
     modifier: Modifier = Modifier,
-    onNodeClick: (GraphNode) -> Unit,
+    staggeredIndex: Int = 0,
+    onNodeClick: (GraphNode) -> Unit = {},
 ) {
     val nodeColor = node.type.toAccentColor()
     val density = LocalDensity.current.density
+
+    var isVisible by remember { mutableStateOf(false) }
+
+    LaunchedEffect(node.id) {
+        delay((staggeredIndex * 130L).coerceAtLeast(0L))
+        isVisible = true
+    }
+
+    val alphaAnim by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "EntranceAlpha"
+    )
+
+    val scaleAnim by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0.1f,
+        animationSpec = spring(
+            dampingRatio = 0.38f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "EntranceScalePulse"
+    )
 
     val anims = rememberMiniNodeCardAnimations(
         isHighlighted = node.isHighlighted,
@@ -49,11 +79,12 @@ fun MiniNodeCard(
 
     Box(
         modifier = modifier
-            .width(280.dp)
-            .height(130.dp)
+            .width(260.dp)
+            .height(118.dp)
             .graphicsLayer {
-                scaleX = anims.scale
-                scaleY = anims.scale
+                alpha = alphaAnim
+                scaleX = anims.scale * scaleAnim
+                scaleY = anims.scale * scaleAnim
                 rotationX = anims.rotationX
                 rotationY = anims.rotationY
                 translationY = anims.floatY
@@ -65,7 +96,6 @@ fun MiniNodeCard(
                 ambientColor = style.shadowAmbient,
                 spotColor = style.shadowSpot,
             )
-            .clickable { onNodeClick(node) }
             .border(width = style.borderWidth, color = style.borderColor, shape = shape)
             .background(style.cardGradient, shape),
     ) {
@@ -74,17 +104,13 @@ fun MiniNodeCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(10.dp),
+                .padding(12.dp),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 NodeHeader(node = node, nodeColor = nodeColor)
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                NodeDescription(node = node)
 
                 Spacer(modifier = Modifier.height(6.dp))
 

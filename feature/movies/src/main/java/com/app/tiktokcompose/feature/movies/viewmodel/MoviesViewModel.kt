@@ -5,11 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.app.tiktokcompose.domain.model.Movie
 import com.app.tiktokcompose.domain.model.TokenInfo
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
-import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCase
-import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
-import com.app.tiktokcompose.feature.daggervisualizer.graph.DaggerReflectionScanner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,29 +17,14 @@ import javax.inject.Inject
 class MoviesViewModel @Inject constructor(
     private val getMoviesUseCase: GetMoviesUseCase,
     private val searchMoviesUseCase: SearchMoviesUseCase,
-    private val getTokenInfoUseCase: GetTokenInfoUseCase,
-    private val getSimilarMoviesUseCase: GetSimilarMoviesUseCase
+    private val getTokenInfoUseCase: GetTokenInfoUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MoviesUiState())
     val uiState: StateFlow<MoviesUiState> = _uiState.asStateFlow()
 
-    private val _similarMovies = MutableStateFlow<List<Movie>>(emptyList())
-    val similarMovies: StateFlow<List<Movie>> = _similarMovies.asStateFlow()
-
     init {
-        DaggerReflectionScanner.scan(GetSimilarMoviesUseCaseImpl::class.java)
         fetchMovies()
-    }
-
-    fun loadSimilarMovies(movieId: Long) {
-        viewModelScope.launch {
-            runCatching {
-                getSimilarMoviesUseCase(movieId)
-            }.onSuccess { movies ->
-                _similarMovies.value = movies
-            }
-        }
     }
 
     fun onSearchQueryChange(newQuery: String) {

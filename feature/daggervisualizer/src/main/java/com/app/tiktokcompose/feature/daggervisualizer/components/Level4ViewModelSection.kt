@@ -2,8 +2,7 @@ package com.app.tiktokcompose.feature.daggervisualizer.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +15,6 @@ import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.MiniNo
 import com.app.tiktokcompose.feature.daggervisualizer.graph.GraphNode
 import com.app.tiktokcompose.feature.daggervisualizer.graph.NodeType
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Level4ViewModelSection(
     nodes: List<GraphNode>,
@@ -37,17 +35,22 @@ fun Level4ViewModelSection(
             levelTitle = "Level 4: UI ViewModel Target Injection (${viewModelNodes.size})",
             levelColor = DaggerColors.AccentPurple
         )
-        Spacer(modifier = Modifier.height(10.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            viewModelNodes.forEach { node ->
-                MiniNodeCard(
-                    node = node,
-                    onNodeClick = onNodeClick
-                )
+        Spacer(modifier = Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val chunked = viewModelNodes.chunked(2)
+            chunked.forEachIndexed { rowIdx, rowNodes ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    rowNodes.forEachIndexed { colIdx, node ->
+                        MiniNodeCard(
+                            node = node,
+                            staggeredIndex = 14 + rowIdx * 2 + colIdx,
+                            onNodeClick = onNodeClick
+                        )
+                    }
+                }
             }
         }
     }

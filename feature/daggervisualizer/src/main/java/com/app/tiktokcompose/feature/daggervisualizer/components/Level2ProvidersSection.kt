@@ -33,24 +33,36 @@ fun Level2ProvidersSection(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                providers.take(2).forEach { node ->
-                    MiniNodeCard(node = node, onNodeClick = onNodeClick)
+                providers.take(2).forEachIndexed { idx, node ->
+                    MiniNodeCard(
+                        node = node,
+                        staggeredIndex = 4 + idx,
+                        onNodeClick = onNodeClick
+                    )
                 }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                providers.drop(2).take(2).forEach { node ->
-                    MiniNodeCard(node = node, onNodeClick = onNodeClick)
+                providers.drop(2).take(2).forEachIndexed { idx, node ->
+                    MiniNodeCard(
+                        node = node,
+                        staggeredIndex = 6 + idx,
+                        onNodeClick = onNodeClick
+                    )
                 }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                providers.drop(4).forEach { node ->
-                    MiniNodeCard(node = node, onNodeClick = onNodeClick)
+                providers.drop(4).forEachIndexed { idx, node ->
+                    MiniNodeCard(
+                        node = node,
+                        staggeredIndex = 8 + idx,
+                        onNodeClick = onNodeClick
+                    )
                 }
             }
         }

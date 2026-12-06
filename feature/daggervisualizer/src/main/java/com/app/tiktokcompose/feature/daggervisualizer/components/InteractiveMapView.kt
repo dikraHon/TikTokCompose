@@ -37,7 +37,7 @@ fun InteractiveMapView(
     onNodeClick: (GraphNode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var zoomScale by remember { mutableFloatStateOf(0.65f) }
+    var zoomScale by remember { mutableFloatStateOf(0.52f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
 
@@ -108,7 +108,7 @@ fun InteractiveMapView(
             onZoomIn = { zoomScale = (zoomScale + 0.15f).coerceAtMost(2.5f) },
             onZoomOut = { zoomScale = (zoomScale - 0.15f).coerceAtLeast(0.25f) },
             onResetZoom = {
-                zoomScale = 0.65f
+                zoomScale = 0.52f
                 offsetX = 0f
                 offsetY = 0f
             },

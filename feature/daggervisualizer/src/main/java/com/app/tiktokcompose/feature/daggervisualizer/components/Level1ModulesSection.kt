@@ -32,8 +32,12 @@ fun Level1ModulesSection(
                 horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                modules.take(2).forEach { node ->
-                    MiniNodeCard(node = node, onNodeClick = onNodeClick)
+                modules.take(2).forEachIndexed { idx, node ->
+                    MiniNodeCard(
+                        node = node,
+                        staggeredIndex = 1 + idx,
+                        onNodeClick = onNodeClick
+                    )
                 }
             }
             if (modules.size > 2) {
@@ -41,7 +45,11 @@ fun Level1ModulesSection(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
-                    MiniNodeCard(node = modules[2], onNodeClick = onNodeClick)
+                    MiniNodeCard(
+                        node = modules[2],
+                        staggeredIndex = 3,
+                        onNodeClick = onNodeClick
+                    )
                 }
             }
         }

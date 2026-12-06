@@ -10,7 +10,6 @@ interface MovieRepository {
     suspend fun searchMovies(query: String, page: Int = 1): List<Movie>
     suspend fun getRandomMovie(): Movie
     suspend fun getTokenInfo(): TokenInfo
-    suspend fun getSimilarMovies(movieId: Long): List<Movie>
     suspend fun getMovieCollections(
         category: String? = null,
         nextCursor: String? = null,

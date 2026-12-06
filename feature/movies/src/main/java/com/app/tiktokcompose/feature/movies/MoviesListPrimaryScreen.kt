@@ -168,12 +168,6 @@ fun MoviesListPrimaryScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Нажмите ☰ для меню и фильтров",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = accentCyan
-                            )
                         }
                     }
 

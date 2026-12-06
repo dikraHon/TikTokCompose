@@ -2,8 +2,7 @@ package com.app.tiktokcompose.feature.daggervisualizer.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,7 +14,6 @@ import com.app.tiktokcompose.core.theme.DaggerColors
 import com.app.tiktokcompose.feature.daggervisualizer.components.mininode.MiniNodeCard
 import com.app.tiktokcompose.feature.daggervisualizer.graph.GraphNode
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Level3DomainSection(
     nodes: List<GraphNode>,
@@ -36,17 +34,22 @@ fun Level3DomainSection(
             levelTitle = "Level 3: Repository & Domain Use Cases (${domainNodes.size})",
             levelColor = DaggerColors.AccentYellow
         )
-        Spacer(modifier = Modifier.height(10.dp))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            domainNodes.forEach { node ->
-                MiniNodeCard(
-                    node = node,
-                    onNodeClick = onNodeClick
-                )
+        Spacer(modifier = Modifier.height(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val chunked = domainNodes.chunked(2)
+            chunked.forEachIndexed { rowIdx, rowNodes ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    rowNodes.forEachIndexed { colIdx, node ->
+                        MiniNodeCard(
+                            node = node,
+                            staggeredIndex = 10 + rowIdx * 2 + colIdx,
+                            onNodeClick = onNodeClick
+                        )
+                    }
+                }
             }
         }
     }
