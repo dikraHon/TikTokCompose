@@ -20,6 +20,10 @@ class ShimmerViewModel : ViewModel() {
     }
 
     fun toggleGridMode(isGrid: Boolean) {
-        _uiState.update { it.copy(isGridMode = isGrid) }
+        _uiState.update { it.copy(isGridMode = isGrid, detailsShimmerShow = false) }
+    }
+
+    fun toggleDetailsShow(show: Boolean) {
+        _uiState.update { it.copy(detailsShimmerShow = show) }
     }
 }

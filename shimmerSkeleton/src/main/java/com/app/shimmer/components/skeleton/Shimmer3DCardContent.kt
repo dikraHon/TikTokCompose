@@ -30,10 +30,12 @@ internal fun Shimmer3DCardContent(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
     isPulsingGlow: Boolean = true,
-    staggerDelayMillis: Int = 0
+    staggerDelayMillis: Int = 0,
+    detailsShimmerShow: Boolean = false
 ) {
     val density = LocalDensity.current.density
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(if (detailsShimmerShow) 24.dp else 18.dp)
+    val cardHeight = if (detailsShimmerShow) 600.dp else 280.dp
 
     val pulse = rememberPulsingGlow(
         enabled = isPulsingGlow,
@@ -44,10 +46,18 @@ internal fun Shimmer3DCardContent(
         alpha = (0.2f + 0.6f * pulse.alpha).coerceIn(0f, 1f)
     )
 
+    val blurRadius = if (isPulsingGlow) {
+        pulse.blurRadius + if (detailsShimmerShow) 4.dp else 0.dp
+    } else {
+        pressAnim.elevation
+    }
+
+    val spread = if (isPulsingGlow) pulse.spread + 1.dp else 1.dp
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(280.dp)
+            .height(cardHeight)
             .graphicsLayer {
                 scaleX = pressAnim.scale
                 scaleY = pressAnim.scale
@@ -57,15 +67,15 @@ internal fun Shimmer3DCardContent(
             }
             .symmetricalShadow(
                 color = glowColor,
-                blurRadius = if (isPulsingGlow) pulse.blurRadius else pressAnim.elevation,
-                spread = if (isPulsingGlow) pulse.spread else 1.dp,
-                cornerRadius = 18.dp
+                blurRadius = blurRadius,
+                spread = spread,
+                cornerRadius = if (detailsShimmerShow) 24.dp else 18.dp
             )
             .symmetricalShadow(
                 color = Color.Black.copy(alpha = 0.4f),
                 blurRadius = 14.dp,
                 spread = 0.dp,
-                cornerRadius = 18.dp
+                cornerRadius = if (detailsShimmerShow) 24.dp else 18.dp
             )
             .border(
                 width = pressAnim.borderWidth,
@@ -95,28 +105,46 @@ internal fun Shimmer3DCardContent(
                 shape = shape
             )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(2.dp)
-                .shimmer(
-                    shape = shape,
-                    staggerDelayMillis = staggerDelayMillis
-                )
-        )
+        if (detailsShimmerShow) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .shimmer(
+                            shape = RoundedCornerShape(16.dp),
+                            staggerDelayMillis = staggerDelayMillis
+                        )
+                ) {
+                    WaterDroplet(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(12.dp),
+                        sizeDp = 24.dp
+                    )
+                }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(2.dp)
+                    .shimmer(
+                        shape = shape,
+                        staggerDelayMillis = staggerDelayMillis
+                    )
+            )
 
-        WaterDroplet(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 16.dp, end = 16.dp),
-            sizeDp = 30.dp
-        )
+            WaterDroplet(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 16.dp, end = 16.dp),
+                sizeDp = 30.dp
+            )
 
-        WaterDroplet(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 42.dp, end = 12.dp),
-            sizeDp = 18.dp
-        )
+            WaterDroplet(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 42.dp, end = 12.dp),
+                sizeDp = 18.dp
+            )
+        }
     }
 }

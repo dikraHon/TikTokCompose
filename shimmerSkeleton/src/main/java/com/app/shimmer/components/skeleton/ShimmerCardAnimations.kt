@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
@@ -132,8 +132,6 @@ internal fun rememberPulsingGlow(
         spread = 1.dp + 5.dp * animProgress + pressBoostSpread
     )
 }
-
-@Suppress("DEPRECATION")
 fun Modifier.symmetricalShadow(
     color: Color,
     blurRadius: Dp = 16.dp,
@@ -141,24 +139,23 @@ fun Modifier.symmetricalShadow(
     cornerRadius: Dp = 18.dp
 ): Modifier = this.drawBehind {
     drawIntoCanvas { canvas ->
-        val paint = Paint().apply {
-            val frameworkPaint = asFrameworkPaint()
-            frameworkPaint.color = color.toArgb()
-            frameworkPaint.maskFilter = BlurMaskFilter(
+        val paint = android.graphics.Paint().apply {
+            this.color = color.toArgb()
+            this.maskFilter = BlurMaskFilter(
                 blurRadius.toPx().coerceAtLeast(1f),
                 BlurMaskFilter.Blur.NORMAL
             )
         }
         val spreadPx = spread.toPx()
         val radiusPx = cornerRadius.toPx()
-        canvas.drawRoundRect(
-            left = -spreadPx,
-            top = -spreadPx,
-            right = size.width + spreadPx,
-            bottom = size.height + spreadPx,
-            radiusX = radiusPx,
-            radiusY = radiusPx,
-            paint = paint
+        canvas.nativeCanvas.drawRoundRect(
+            -spreadPx,
+            -spreadPx,
+            size.width + spreadPx,
+            size.height + spreadPx,
+            radiusPx,
+            radiusPx,
+            paint
         )
     }
 }

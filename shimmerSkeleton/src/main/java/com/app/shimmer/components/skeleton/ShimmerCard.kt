@@ -14,11 +14,12 @@ import com.app.shimmer.theme.ShimmerColors
 import dev.chrisbanes.haze.HazeState
 
 @Composable
-fun ShimmerMovieCard(
+fun ShimmerCard(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = remember { HazeState() },
     isPulsingGlow: Boolean = true,
     staggerDelayMillis: Int = 0,
+    detailsShimmerShow: Boolean = false,
     onClick: () -> Unit = {}
 ) {
     val pressAnim = rememberShimmerCardPressAnimation()
@@ -29,11 +30,12 @@ fun ShimmerMovieCard(
 
     val glowAlpha = (0.25f + 0.55f * pulse.alpha).coerceIn(0f, 1f)
     val glowColor = ShimmerColors.AccentCyan.copy(alpha = glowAlpha)
+    val cardHeight = if (detailsShimmerShow) 420.dp else 280.dp
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(280.dp)
+            .height(cardHeight)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -58,16 +60,15 @@ fun ShimmerMovieCard(
                     color = glowColor,
                     blurRadius = if (isPulsingGlow) pulse.blurRadius + 6.dp else 24.dp,
                     spread = if (isPulsingGlow) pulse.spread + 2.dp else 4.dp,
-                    cornerRadius = 22.dp
+                    cornerRadius = if (detailsShimmerShow) 22.dp else 22.dp
                 )
         )
-
-        // Main 3D Card Content
         Shimmer3DCardContent(
             pressAnim = pressAnim,
             hazeState = hazeState,
             isPulsingGlow = isPulsingGlow,
-            staggerDelayMillis = staggerDelayMillis
+            staggerDelayMillis = staggerDelayMillis,
+            detailsShimmerShow = detailsShimmerShow
         )
     }
 }
