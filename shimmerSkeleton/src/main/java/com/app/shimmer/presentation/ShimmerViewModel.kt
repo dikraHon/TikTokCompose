@@ -14,4 +14,12 @@ class ShimmerViewModel : ViewModel() {
     fun toggleShimmer(isActive: Boolean) {
         _uiState.update { it.copy(isShimmerActive = isActive) }
     }
+
+    fun togglePulsingGlow(isPulsing: Boolean) {
+        _uiState.update { it.copy(isPulsingGlow = isPulsing) }
+    }
+
+    fun toggleGridMode(isGrid: Boolean) {
+        _uiState.update { it.copy(isGridMode = isGrid) }
+    }
 }

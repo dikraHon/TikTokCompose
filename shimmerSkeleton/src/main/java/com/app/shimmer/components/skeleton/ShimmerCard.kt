@@ -17,9 +17,18 @@ import dev.chrisbanes.haze.HazeState
 fun ShimmerMovieCard(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = remember { HazeState() },
+    isPulsingGlow: Boolean = true,
+    staggerDelayMillis: Int = 0,
     onClick: () -> Unit = {}
 ) {
     val pressAnim = rememberShimmerCardPressAnimation()
+    val pulse = rememberPulsingGlow(
+        enabled = isPulsingGlow,
+        isPressed = pressAnim.isPressed
+    )
+
+    val glowAlpha = (0.25f + 0.55f * pulse.alpha).coerceIn(0f, 1f)
+    val glowColor = ShimmerColors.AccentCyan.copy(alpha = glowAlpha)
 
     Box(
         modifier = modifier
@@ -38,7 +47,6 @@ fun ShimmerMovieCard(
                 )
             }
     ) {
-        // 🌟 Even Volumetric Neon Ambient Glow on ALL 4 sides (Равномерное неоновое свечение со всех 4 сторон)
         Box(
             modifier = Modifier
                 .matchParentSize()
@@ -47,9 +55,9 @@ fun ShimmerMovieCard(
                     scaleY = pressAnim.scale
                 }
                 .symmetricalShadow(
-                    color = ShimmerColors.AccentCyan.copy(alpha = if (pressAnim.isPressed) 0.55f else 0.25f),
-                    blurRadius = 24.dp,
-                    spread = 4.dp,
+                    color = glowColor,
+                    blurRadius = if (isPulsingGlow) pulse.blurRadius + 6.dp else 24.dp,
+                    spread = if (isPulsingGlow) pulse.spread + 2.dp else 4.dp,
                     cornerRadius = 22.dp
                 )
         )
@@ -57,7 +65,9 @@ fun ShimmerMovieCard(
         // Main 3D Card Content
         Shimmer3DCardContent(
             pressAnim = pressAnim,
-            hazeState = hazeState
+            hazeState = hazeState,
+            isPulsingGlow = isPulsingGlow,
+            staggerDelayMillis = staggerDelayMillis
         )
     }
 }

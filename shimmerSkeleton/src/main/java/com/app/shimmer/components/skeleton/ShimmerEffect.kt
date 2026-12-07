@@ -23,15 +23,17 @@ fun Modifier.shimmer(
     shape: Shape = RoundedCornerShape(10.dp),
     baseColor: Color = ShimmerColors.BaseShimmer,
     highlightColor: Color = ShimmerColors.HighlightShimmer,
-    durationMillis: Int = 1200
+    durationMillis: Int = 1200,
+    staggerDelayMillis: Int = 0
 ): Modifier = composed {
     val transition = rememberInfiniteTransition(label = "ShimmerTransition")
     val translateAnim = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
+        initialValue = -300f,
+        targetValue = 1100f,
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = durationMillis,
+                delayMillis = staggerDelayMillis,
                 easing = LinearEasing
             ),
             repeatMode = RepeatMode.Restart
@@ -47,7 +49,7 @@ fun Modifier.shimmer(
 
     val brush = Brush.linearGradient(
         colors = shimmerColors,
-        start = Offset(x = translateAnim.value - 200f, y = translateAnim.value - 200f),
+        start = Offset(x = translateAnim.value - 250f, y = translateAnim.value - 250f),
         end = Offset(x = translateAnim.value, y = translateAnim.value)
     )
 

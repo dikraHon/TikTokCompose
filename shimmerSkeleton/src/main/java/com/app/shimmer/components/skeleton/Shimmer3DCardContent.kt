@@ -28,10 +28,21 @@ import dev.chrisbanes.haze.glass.hazeGlass
 internal fun Shimmer3DCardContent(
     pressAnim: ShimmerCardPressAnimation,
     hazeState: HazeState?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isPulsingGlow: Boolean = true,
+    staggerDelayMillis: Int = 0
 ) {
     val density = LocalDensity.current.density
     val shape = RoundedCornerShape(18.dp)
+
+    val pulse = rememberPulsingGlow(
+        enabled = isPulsingGlow,
+        isPressed = pressAnim.isPressed
+    )
+
+    val glowColor = ShimmerColors.AccentCyan.copy(
+        alpha = (0.2f + 0.6f * pulse.alpha).coerceIn(0f, 1f)
+    )
 
     Box(
         modifier = modifier
@@ -45,9 +56,9 @@ internal fun Shimmer3DCardContent(
                 cameraDistance = 14f * density
             }
             .symmetricalShadow(
-                color = ShimmerColors.AccentCyan.copy(alpha = pressAnim.glowAlpha * 0.45f),
-                blurRadius = pressAnim.elevation,
-                spread = 1.dp,
+                color = glowColor,
+                blurRadius = if (isPulsingGlow) pulse.blurRadius else pressAnim.elevation,
+                spread = if (isPulsingGlow) pulse.spread else 1.dp,
                 cornerRadius = 18.dp
             )
             .symmetricalShadow(
@@ -61,7 +72,7 @@ internal fun Shimmer3DCardContent(
                 brush = Brush.verticalGradient(
                     colors = listOf(
                         Color.White.copy(alpha = if (pressAnim.isPressed) 0.85f else 0.45f),
-                        ShimmerColors.AccentCyan.copy(alpha = pressAnim.glowAlpha),
+                        glowColor,
                         Color.White.copy(alpha = if (pressAnim.isPressed) 0.5f else 0.3f)
                     )
                 ),
@@ -88,7 +99,10 @@ internal fun Shimmer3DCardContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(2.dp)
-                .shimmer(shape = shape)
+                .shimmer(
+                    shape = shape,
+                    staggerDelayMillis = staggerDelayMillis
+                )
         )
 
         WaterDroplet(

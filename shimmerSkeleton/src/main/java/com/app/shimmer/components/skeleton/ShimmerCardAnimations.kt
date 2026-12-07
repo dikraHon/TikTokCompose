@@ -2,10 +2,16 @@ package com.app.shimmer.components.skeleton
 
 import android.graphics.BlurMaskFilter
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +96,44 @@ internal fun rememberShimmerCardPressAnimation(): ShimmerCardPressAnimation {
     )
 }
 
+internal data class PulseAnimationState(
+    val alpha: Float,
+    val blurRadius: Dp,
+    val spread: Dp
+)
+
+@Composable
+internal fun rememberPulsingGlow(
+    enabled: Boolean = true,
+    isPressed: Boolean = false
+): PulseAnimationState {
+    if (!enabled) return PulseAnimationState(alpha = 0.6f, blurRadius = 20.dp, spread = 2.dp)
+
+    val duration = if (isPressed) 600 else 1400
+
+    val transition = rememberInfiniteTransition(label = "PulseGlowTransition")
+    val animProgress by transition.animateFloat(
+        initialValue = 0.2f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = duration, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "PulseGlowProgress"
+    )
+
+    val pressBoostAlpha = if (isPressed) 0.3f else 0f
+    val pressBoostBlur = if (isPressed) 8.dp else 0.dp
+    val pressBoostSpread = if (isPressed) 3.dp else 0.dp
+
+    return PulseAnimationState(
+        alpha = (animProgress + pressBoostAlpha).coerceAtMost(1.0f),
+        blurRadius = 14.dp + 16.dp * animProgress + pressBoostBlur,
+        spread = 1.dp + 5.dp * animProgress + pressBoostSpread
+    )
+}
+
+@Suppress("DEPRECATION")
 fun Modifier.symmetricalShadow(
     color: Color,
     blurRadius: Dp = 16.dp,
