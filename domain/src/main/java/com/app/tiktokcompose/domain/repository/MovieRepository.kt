@@ -15,4 +15,6 @@ interface MovieRepository {
         nextCursor: String? = null,
         limit: Int = 10
     ): MovieCollectionPage
+
+    suspend fun getSimilarMovies(movieId: Long): List<Movie>
 }

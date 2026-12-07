@@ -4,6 +4,8 @@ import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCase
 import com.app.tiktokcompose.domain.usecase.GetMovieCollectionsUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCaseImpl
+import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCase
+import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
@@ -38,4 +40,10 @@ abstract class UseCaseModule {
     abstract fun bindGetMovieCollectionsUseCase(
         impl: GetMovieCollectionsUseCaseImpl
     ): GetMovieCollectionsUseCase
+
+    @Binds
+    @Singleton
+    abstract fun bindGetSimilarMovieUseCase(
+        impl: GetSimilarMoviesUseCaseImpl
+    ): GetSimilarMoviesUseCase
 }

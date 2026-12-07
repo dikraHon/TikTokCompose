@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.app.tiktokcompose.domain.model.Movie
 import com.app.tiktokcompose.domain.model.TokenInfo
 import com.app.tiktokcompose.domain.usecase.GetMoviesUseCase
+import com.app.tiktokcompose.domain.usecase.GetSimilarMoviesUseCaseImpl
 import com.app.tiktokcompose.domain.usecase.GetTokenInfoUseCase
 import com.app.tiktokcompose.domain.usecase.SearchMoviesUseCase
+import com.app.tiktokcompose.feature.daggervisualizer.graph.DaggerReflectionScanner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +26,7 @@ class MoviesViewModel @Inject constructor(
     val uiState: StateFlow<MoviesUiState> = _uiState.asStateFlow()
 
     init {
+        DaggerReflectionScanner.scan(GetSimilarMoviesUseCaseImpl::class.java)
         fetchMovies()
     }
 

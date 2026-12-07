@@ -50,6 +50,7 @@ dependencies {
     implementation(project(projectPath = ":riveExample"))
     implementation(project(projectPath = ":hazeEffects"))
     implementation(project(projectPath = ":daggerVisualizer"))
+    implementation(project(projectPath = ":shimmerSkeleton"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

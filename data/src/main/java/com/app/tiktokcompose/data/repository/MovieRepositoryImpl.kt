@@ -48,4 +48,22 @@ class MovieRepositoryImpl @Inject constructor(
         )
         return response.toDomain()
     }
+
+    override suspend fun getSimilarMovies(movieId: Long): List<Movie> {
+        val all = getMovies(page = 1)
+        val target = all.firstOrNull { it.id == movieId }
+        val genre = target?.genres?.firstOrNull()?.name
+
+        return runCatching {
+            if (genre != null) {
+                all.filter {
+                    it.id != movieId && it.genres.any { q ->
+                        q.name.equals(other = genre, ignoreCase = true)
+                    }
+                }
+            } else {
+                all.filter { it.id != movieId }.take(n = 5)
+            }
+        }.getOrDefault(emptyList())
+    }
 }
