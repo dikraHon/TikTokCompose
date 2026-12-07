@@ -1,5 +1,6 @@
 package com.app.shimmer.components.skeleton
 
+import android.graphics.BlurMaskFilter
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -11,6 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -81,4 +88,33 @@ internal fun rememberShimmerCardPressAnimation(): ShimmerCardPressAnimation {
         startPress = startPress,
         releasePress = releasePress
     )
+}
+
+fun Modifier.symmetricalShadow(
+    color: Color,
+    blurRadius: Dp = 16.dp,
+    spread: Dp = 0.dp,
+    cornerRadius: Dp = 18.dp
+): Modifier = this.drawBehind {
+    drawIntoCanvas { canvas ->
+        val paint = Paint().apply {
+            val frameworkPaint = asFrameworkPaint()
+            frameworkPaint.color = color.toArgb()
+            frameworkPaint.maskFilter = BlurMaskFilter(
+                blurRadius.toPx().coerceAtLeast(1f),
+                BlurMaskFilter.Blur.NORMAL
+            )
+        }
+        val spreadPx = spread.toPx()
+        val radiusPx = cornerRadius.toPx()
+        canvas.drawRoundRect(
+            left = -spreadPx,
+            top = -spreadPx,
+            right = size.width + spreadPx,
+            bottom = size.height + spreadPx,
+            radiusX = radiusPx,
+            radiusY = radiusPx,
+            paint = paint
+        )
+    }
 }
