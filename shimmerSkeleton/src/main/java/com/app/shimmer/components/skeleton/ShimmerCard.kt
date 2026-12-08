@@ -21,7 +21,8 @@ fun ShimmerCard(
     isPulsingGlow: Boolean = true,
     staggerDelayMillis: Int = 0,
     detailsShimmerShow: Boolean = false,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    content: (@Composable () -> Unit)? = null
 ) {
     val pressAnim = rememberShimmerCardPressAnimation()
     val pulse = rememberPulsingGlow(
@@ -75,7 +76,8 @@ fun ShimmerCard(
             hazeState = hazeState,
             isPulsingGlow = isPulsingGlow,
             staggerDelayMillis = staggerDelayMillis,
-            detailsShimmerShow = detailsShimmerShow
+            detailsShimmerShow = detailsShimmerShow,
+            content = content
         )
     }
 }

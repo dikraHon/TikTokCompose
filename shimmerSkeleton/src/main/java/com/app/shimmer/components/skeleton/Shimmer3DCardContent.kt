@@ -29,7 +29,8 @@ internal fun Shimmer3DCardContent(
     modifier: Modifier = Modifier,
     isPulsingGlow: Boolean = true,
     staggerDelayMillis: Int = 0,
-    detailsShimmerShow: Boolean = false
+    detailsShimmerShow: Boolean = false,
+    content: (@Composable () -> Unit)? = null
 ) {
     val density = LocalDensity.current.density
     val shape = RoundedCornerShape(if (detailsShimmerShow) 24.dp else 18.dp)
@@ -101,7 +102,9 @@ internal fun Shimmer3DCardContent(
                 shape = shape
             )
     ) {
-        if (detailsShimmerShow) {
+        if (content != null) {
+            content()
+        } else if (detailsShimmerShow) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

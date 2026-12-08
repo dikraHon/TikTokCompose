@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.app.shimmer.components.skeleton.ShimmerCard
-import com.app.shimmer.components.spinner.SpinnerMovieCard
+import com.app.shimmer.components.spinner.SpinnerLoaded
 import com.app.shimmer.components.switch.ShimmerHeaderControl
 import com.app.shimmer.theme.ShimmerColors
 
@@ -74,7 +74,7 @@ fun ShimmerShowcaseScreen(
                             modifier = Modifier.width(220.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            SpinnerMovieCard()
+                            SpinnerLoaded()
                         }
                     } else if (isGrid) {
                         Column(
