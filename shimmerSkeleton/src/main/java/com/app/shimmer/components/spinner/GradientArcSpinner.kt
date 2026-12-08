@@ -4,9 +4,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +29,8 @@ import com.app.tiktokcompose.core.theme.DaggerColors
 @Composable
 fun GradientArcSpinner(
     modifier: Modifier = Modifier,
-    strokeWidth: Dp = 5.dp
+    strokeWidth: Dp = 5.dp,
+    progress: Float? = null
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "ArcSpinnerTransition")
 
@@ -41,7 +44,15 @@ fun GradientArcSpinner(
         label = "BaseRotation"
     )
 
-    val sweepAngle by infiniteTransition.animateFloat(
+    val isDeterminate = progress != null
+
+    val animatedDeterminateSweep by animateFloatAsState(
+        targetValue = ((progress ?: 0f).coerceIn(0f, 1f) * 360f).coerceAtLeast(6f),
+        animationSpec = spring(stiffness = 300f),
+        label = "DeterminateSweep"
+    )
+
+    val infiniteSweepAngle by infiniteTransition.animateFloat(
         initialValue = 10f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -53,10 +64,10 @@ fun GradientArcSpinner(
             },
             repeatMode = RepeatMode.Restart
         ),
-        label = "SweepAngle"
+        label = "InfiniteSweepAngle"
     )
 
-    val startAngleOffset by infiniteTransition.animateFloat(
+    val infiniteStartAngleOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -68,8 +79,11 @@ fun GradientArcSpinner(
             },
             repeatMode = RepeatMode.Restart
         ),
-        label = "StartAngleOffset"
+        label = "InfiniteStartAngleOffset"
     )
+
+    val currentSweepAngle = if (isDeterminate) animatedDeterminateSweep else infiniteSweepAngle
+    val currentStartAngleOffset = if (isDeterminate) 0f else infiniteStartAngleOffset
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val center = Offset(size.width / 2f, size.height / 2f)
@@ -79,7 +93,7 @@ fun GradientArcSpinner(
         val arcTopLeft = Offset(center.x - radius, center.y - radius)
         val arcSize = Size(radius * 2, radius * 2)
 
-        val currentStartAngle = baseRotation + startAngleOffset
+        val currentStartAngle = baseRotation + currentStartAngleOffset
 
         val arcGradient = Brush.sweepGradient(
             colorStops = arrayOf(
@@ -95,7 +109,7 @@ fun GradientArcSpinner(
             drawArc(
                 brush = arcGradient,
                 startAngle = 0f,
-                sweepAngle = sweepAngle,
+                sweepAngle = currentSweepAngle,
                 useCenter = false,
                 topLeft = arcTopLeft,
                 size = arcSize,

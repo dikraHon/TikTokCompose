@@ -1,11 +1,14 @@
 package com.app.shimmer.components.spinner
 
 import android.graphics.BlurMaskFilter
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +20,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -41,9 +46,25 @@ import kotlin.math.sin
 @Composable
 fun FluidDropletSpinner(
     modifier: Modifier = Modifier,
-    sizeDp: Dp = 150.dp
+    sizeDp: Dp = 150.dp,
+    progress: Float? = null,
+    splashTrigger: Int = 0
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "FluidSpinnerTransition")
+
+    val splashAnim = remember { Animatable(0f) }
+    LaunchedEffect(splashTrigger) {
+        if (splashTrigger > 0) {
+            splashAnim.snapTo(1f)
+            splashAnim.animateTo(
+                targetValue = 0f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessLow
+                )
+            )
+        }
+    }
 
     val morphPhase1 by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -63,6 +84,16 @@ fun FluidDropletSpinner(
             repeatMode = RepeatMode.Restart
         ),
         label = "MorphPhase2"
+    )
+
+    val particleOrbitPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 4000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ParticleOrbitPhase"
     )
 
     val waveProgress by infiniteTransition.animateFloat(
@@ -96,7 +127,8 @@ fun FluidDropletSpinner(
         ) {
             GradientArcSpinner(
                 modifier = Modifier.fillMaxSize(),
-                strokeWidth = 4.5.dp
+                strokeWidth = 4.5.dp,
+                progress = progress
             )
 
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -113,7 +145,7 @@ fun FluidDropletSpinner(
                         val currentWaveProgress = (waveProgress + phaseOffset) % 1f
 
                         val waveRadius = minDropletRadius + (fullRadius - minDropletRadius) * currentWaveProgress
-                        val waveAlpha = (1f - currentWaveProgress).coerceIn(0f, 1f) * 0.40f
+                        val waveAlpha = (1f - currentWaveProgress).coerceIn(0f, 1f) * 0.38f
                         val foggyStrokeWidth = (8.dp * (1f - 0.3f * currentWaveProgress)).toPx()
 
                         val foggyPaint = android.graphics.Paint().apply {
@@ -131,19 +163,65 @@ fun FluidDropletSpinner(
                             foggyPaint
                         )
                     }
+
+                    if (splashAnim.value > 0.01f) {
+                        val splashWaveRadius = minDropletRadius + (fullRadius - minDropletRadius) * (1f - splashAnim.value)
+                        val splashAlpha = splashAnim.value * 0.7f
+                        val splashPaint = android.graphics.Paint().apply {
+                            this.color = Color.White.copy(alpha = splashAlpha).toArgb()
+                            this.style = android.graphics.Paint.Style.STROKE
+                            this.strokeWidth = (12.dp * splashAnim.value).toPx()
+                            this.maskFilter = blurMask
+                            this.isAntiAlias = true
+                        }
+                        canvas.nativeCanvas.drawCircle(
+                            center.x,
+                            center.y,
+                            splashWaveRadius,
+                            splashPaint
+                        )
+                    }
+                }
+
+                val quantumCount = 7
+                for (q in 0 until quantumCount) {
+                    val angleOffset = q * (2 * Math.PI / quantumCount)
+                    val currentAngle = particleOrbitPhase * (if (q % 2 == 0) 1f else -1.2f) + angleOffset
+                    val radiusScale = 0.45f + 0.25f * sin(currentAngle * 2.0).toFloat()
+                    val orbitRadius = fullRadius * radiusScale
+
+                    val px = center.x + (orbitRadius * cos(currentAngle)).toFloat()
+                    val py = center.y + (orbitRadius * sin(currentAngle)).toFloat()
+                    val particleAlpha = 0.3f + 0.6f * sin(currentAngle * 3.0).toFloat().coerceIn(0f, 1f)
+
+                    drawCircle(
+                        color = Color.White.copy(alpha = particleAlpha),
+                        radius = (2.2.dp).toPx(),
+                        center = Offset(px, py)
+                    )
+                    drawCircle(
+                        color = DaggerColors.AccentCyan.copy(alpha = particleAlpha * 0.5f),
+                        radius = (4.5.dp).toPx(),
+                        center = Offset(px, py)
+                    )
                 }
 
                 val pointCount = 8
                 val angleStep = (2 * Math.PI / pointCount)
                 val dropletPoints = ArrayList<Offset>()
-                val baseDropletRadius = fullRadius * 0.28f
+
+                val progressFactor = (progress ?: 0.35f).coerceIn(0f, 1f)
+                val baseDropletRadius = fullRadius * (0.22f + 0.16f * progressFactor)
+
+                val splashIntensity = splashAnim.value * 0.38f
 
                 for (i in 0 until pointCount) {
                     val angle = i * angleStep
                     val rOffset = (
                         sin(3 * angle + morphPhase1) * 0.24f +
                         cos(2 * angle + morphPhase2) * 0.18f +
-                        sin(5 * angle + morphPhase1 * 1.3f) * 0.10f
+                        sin(5 * angle + morphPhase1 * 1.3f) * 0.10f +
+                        sin(12 * angle + morphPhase1 * 3f) * splashIntensity
                     ).toFloat()
 
                     val currentRadius = baseDropletRadius * (1f + rOffset)
@@ -210,10 +288,16 @@ fun FluidDropletSpinner(
 
         Spacer(modifier = Modifier.height(14.dp))
 
+        val displayText = if (progress != null) {
+            "${(progress.coerceIn(0f, 1f) * 100).toInt()}%"
+        } else {
+            "PROCESSING"
+        }
+
         Text(
-            text = "PROCESSING",
+            text = displayText,
             color = DaggerColors.AccentCyan.copy(alpha = textAlpha),
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.5.sp,
             textAlign = TextAlign.Center,
