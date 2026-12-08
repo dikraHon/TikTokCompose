@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -35,7 +33,6 @@ internal fun Shimmer3DCardContent(
 ) {
     val density = LocalDensity.current.density
     val shape = RoundedCornerShape(if (detailsShimmerShow) 24.dp else 18.dp)
-    val cardHeight = if (detailsShimmerShow) 600.dp else 280.dp
 
     val pulse = rememberPulsingGlow(
         enabled = isPulsingGlow,
@@ -56,8 +53,7 @@ internal fun Shimmer3DCardContent(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(cardHeight)
+            .fillMaxSize()
             .graphicsLayer {
                 scaleX = pressAnim.scale
                 scaleY = pressAnim.scale

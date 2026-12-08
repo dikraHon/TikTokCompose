@@ -9,7 +9,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,15 +34,18 @@ fun ShimmerDetailsOverlay(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.75f))
-                .clickable { onClose() },
+                .clickable { onClose() }
+                .systemBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             contentAlignment = Alignment.Center
         ) {
             Box(
                 modifier = Modifier
-                    .width(340.dp)
+                    .fillMaxSize()
                     .clickable(enabled = false) {}
             ) {
                 ShimmerCard(
+                    modifier = Modifier.fillMaxSize(),
                     isPulsingGlow = isPulsingGlow,
                     detailsShimmerShow = true,
                     onClick = onClose
