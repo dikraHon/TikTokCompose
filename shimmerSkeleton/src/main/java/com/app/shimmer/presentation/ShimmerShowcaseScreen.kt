@@ -17,12 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.app.shimmer.components.skeleton.ShimmerCard
 import com.app.shimmer.components.spinner.SpinnerLoaded
@@ -43,6 +48,7 @@ fun ShimmerShowcaseScreen(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 50.dp, bottom = 20.dp, start = 16.dp, end = 16.dp)
@@ -141,7 +147,19 @@ fun ShimmerShowcaseScreen(
                     }
                 }
             }
+
+            Text(
+                text = "version 1.0",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Gray.copy(alpha = 0.5f),
+                letterSpacing = 1.5.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.padding(bottom = 30.dp))
         }
+
         ShimmerDetailsOverlay(
             isVisible = uiState.detailsShimmerShow,
             isPulsingGlow = uiState.isPulsingGlow,
